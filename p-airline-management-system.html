@@ -72,45 +72,45 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Search flights, book seats, take payment and handle cancellation.</p>
-<p><strong>Think of it like:</strong> booking a bus seat, with more rules.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model flight, aircraft, seat, passenger, booking.</li>
-<li>Search by route and date.</li>
-<li>Reserve a seat safely.</li>
-<li>Pay, then confirm; cancelling frees the seat.</li>
-</ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> search → choose seat 12A → seat reserved → payment → booking confirmed.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>Flight</code> has a route, times, status and seats. <code>Aircraft</code> is the plane flying it.</li>
-<li><code>Seat</code> has a class and a status.</li>
-<li><code>Passenger</code> and <code>Booking</code> record who sits where.</li>
-<li><code>FlightSearch</code> finds flights. <code>BookingManager</code> creates and cancels bookings. <code>PaymentProcessor</code> takes money.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>An airline system lets passengers find flights, choose a seat and book it. It is a good example of a problem with a <strong>scarce resource</strong> (each seat can be sold once) and several steps that must stay in agreement: search, seat, booking and payment.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>The airline owns aircraft and schedules flights between airports. Passengers search by origin, destination and date, pick a seat, book, pay, and can cancel. Cancelling releases the seat.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>One-way only, or return and connecting flights?</li>
+<li>Which seat classes exist, and do they cost differently?</li>
+<li>When does a seat count as taken: when chosen, or when paid?</li>
+<li>What happens if a flight is cancelled?</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>A <strong>flight</strong> is one trip on one date; an aircraft is reused for many flights. So seat status belongs to the flight, not to the aircraft. Reserving a seat must be locked so two passengers cannot get it.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>One-way only, or connections too?</li>
-<li>Is a seat held while paying?</li>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><ul>
+<li><strong><code>Aircraft</code></strong> is a plane with a tail number and a seat count. <strong><code>Flight</code></strong> is one trip on one date using an aircraft.</li>
+<li><strong><code>Seat</code></strong> has a number, a class (economy, premium economy, business, first) and a status.</li>
+<li><strong><code>Passenger</code></strong> and <strong><code>Booking</code></strong> record who is flying where.</li>
+<li><strong><code>FlightSearch</code></strong> finds flights.</li>
+<li><strong><code>BookingManager</code></strong> and <strong><code>PaymentProcessor</code></strong> are single shared services.</li>
+<li><strong><code>AirlineManagementSystem</code></strong> is the front door.</li>
 </ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Search by origin, destination and date</li>
-<li>Reserve seats, pay, cancel</li>
+<h3 id="h-planeversusflight-3">Plane versus flight</h3><p>An aircraft is flying many days a week. If seat status lived on the aircraft, a seat taken on Monday's flight would look taken on Tuesday's. So seats belong to the <strong>flight</strong>. The aircraft is just the thing that tells you how many seats to create.</p>
+<h3 id="h-searching-4">Searching</h3><p><code>FlightSearch</code> filters flights by source, destination (ignoring case) and the date of departure. For a small number of flights that is fine. For millions you would index by route and date.</p>
+<h3 id="h-bookingaseat-5">Booking a seat</h3><p><code>Flight</code> keeps its seats in a map and its methods <code>reserveSeat</code> and <code>releaseSeat</code> are <code>synchronized</code>, so two bookings for the same flight cannot interleave. <code>BookingManager</code> also protects its bookings map with a lock.</p>
+<h3 id="h-statusestellthestory-6">Statuses tell the story</h3><p>The code uses status values to make rules explicit:</p>
+<div class="tablewrap"><table><thead><tr><th>Thing</th><th>Statuses</th></tr></thead><tbody><tr><td>Seat</td><td>available, reserved, occupied</td></tr><tr><td>Booking</td><td>pending, confirmed, cancelled, expired</td></tr><tr><td>Payment</td><td>pending, completed, failed, refunded</td></tr><tr><td>Flight</td><td>on time, delayed, cancelled</td></tr></tbody></table></div><h3 id="h-thingstocheckcarefully-7">Things to check carefully</h3><ul>
+<li><strong>Check and reserve are separate calls.</strong> <code>isSeatAvailable</code> is one method and <code>reserveSeat</code> is another, and <code>Seat.reserve()</code> does not refuse an already reserved seat. If the caller checks and then reserves in two steps, two passengers can both succeed. The fix is to make <code>reserveSeat</code> itself check and fail if the seat is taken.</li>
+<li>Payment is separate from booking, so a booking can exist without being paid. The <code>expired</code> status suggests you hold a seat for a limited time, which needs a timer to release unpaid seats.</li>
+<li>Prices are <code>double</code>.</li>
+<li>Connecting flights are not supported.</li>
 </ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>Search, booking and payment are separate components.</li>
-<li>Seat reservation on a flight is synchronized.</li>
-<li>Seat, booking and payment statuses are explicit enums.</li>
-</ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Marking a seat booked before payment and never releasing it if payment fails.</li>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>Putting seat status on the aircraft.</li>
 <li>Mixing search, booking and payment in one class.</li>
-<li>Not releasing seats on cancellation.</li>
+<li>Forgetting to release the seat when a booking is cancelled.</li>
 </ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Connecting flights?</strong> Treat airports as points and flights as links, and search for paths with a sensible gap between flights.</p>
-<p><strong>Hold a seat while paying?</strong> Give the reservation an expiry time after which the seat is free again.</p>
-<p><strong>Flight cancelled?</strong> Notify all booked passengers and refund or rebook them.</p>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>Hold while paying.</strong> Reserve with an expiry time and release automatically.</p>
+<p><strong>Connections.</strong> Treat airports as points and flights as links, then search for paths with a sensible gap.</p>
+<p><strong>Flight cancelled.</strong> Notify passengers and refund or rebook them.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Why a singleton for bookings?</strong> All bookings must go through the same lock and store.</p>
+<p><strong>How do you avoid overselling a seat?</strong> Make "check and take" a single locked operation, or use a database update that only succeeds if the seat is still available.</p>
+<p><strong>Where do prices live?</strong> Usually in a pricing rule per seat class and date, not a field on the seat.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-planeversusflight-3">Plane versus flight</button><button class="d3" data-jump="h-searching-4">Searching</button><button class="d3" data-jump="h-bookingaseat-5">Booking a seat</button><button class="d3" data-jump="h-statusestellthestory-6">Statuses tell the story</button><button class="d3" data-jump="h-thingstocheckcarefully-7">Things to check carefully</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-digital-wallet-service.html"><small>← Previous</small>Digital Wallet</a>
       <a class="card" href="p-library-management-system.html"><small>Next →</small>Library Management</a>

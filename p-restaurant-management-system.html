@@ -72,47 +72,57 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Take table orders, move dishes through the kitchen, and produce the bill.</p>
-<p><strong>Think of it like:</strong> the journey of an order slip from table to kitchen and back.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model menu, table, order and order item.</li>
-<li>Give each item a status.</li>
-<li>Let the chef and waiter act on it.</li>
-<li>Total the bill with tax and service.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A restaurant system follows a customer's order from the table to the kitchen and back to the bill. It is a nice problem because a single order contains several <strong>items that move through stages at different times</strong>.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Waiters take orders for a table. The kitchen prepares each dish. When a dish is ready the waiter is told, and serves it. At the end the system produces a bill with tax and a service charge.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Can customers reserve tables?</li>
+<li>Is the kitchen one chef or many?</li>
+<li>How are tax and service charge applied?</li>
+<li>Can an item be cancelled after cooking starts?</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><ul>
+<li><strong><code>RestaurantManagementSystemFacade</code></strong> is the front door: add tables, staff and menu items, take orders, mark items ready, serve and bill.</li>
+<li><strong><code>Restaurant</code></strong> holds the tables, menu and staff. <strong><code>Menu</code></strong> has **<code>MenuItem</code>**s.</li>
+<li><strong><code>Order</code></strong> belongs to a table and holds **<code>OrderItem</code>**s.</li>
+<li><strong><code>Waiter</code></strong> and <strong><code>Chef</code></strong> extend <strong><code>Staff</code></strong>.</li>
+<li><strong><code>Command</code></strong> classes (<code>PrepareOrderCommand</code>, <code>ServeOrderCommand</code>) carry out actions.</li>
+<li><strong><code>BillComponent</code></strong> classes build the bill.</li>
+</ul>
+<h3 id="h-eachitemhasitsownstatus-3">Each item has its own status</h3><p>The most important decision: the <strong>status belongs to the item, not the order</strong>. A starter might be ready while the main course is still cooking.</p>
+<p>Each <code>OrderItem</code> has a state: <strong>ordered, preparing, ready for pickup, served</strong>. Each state knows what comes next, so <code>nextState()</code> simply moves it forward.</p>
+<h3 id="h-tellingthewaiter-4">Telling the waiter</h3><p>When the waiter takes an order, they register as an <strong>observer</strong> of every item. When an item reaches "ready for pickup", it notifies its observers and the waiter hears "your dish for table 4 is ready". The item does not know who is listening.</p>
+<h3 id="h-commandsseparatewhoasksfromwhodoes-5">Commands separate who asks from who does</h3><p>The facade does not tell the chef directly. It creates a <code>PrepareOrderCommand</code>, which knows the order and the chef, and calls <code>execute()</code>. The same applies to serving. This is the <strong>Command</strong> pattern. Here it keeps the waiter (who asks) apart from the chef (who does). It would also make it simple to queue commands, log them or add priorities later.</p>
+<h3 id="h-buildingthebill-6">Building the bill</h3><p>The bill starts with a base amount, the sum of the item prices. Two decorators then add to it:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-type">BillComponent</span> <span class="hljs-variable">bill</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BaseBill</span>(order);
+bill = <span class="hljs-keyword">new</span> <span class="hljs-title class_">TaxDecorator</span>(bill, <span class="hljs-number">0.08</span>);           <span class="hljs-comment">// 8% tax</span>
+bill = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ServiceChargeDecorator</span>(bill, <span class="hljs-number">5.00</span>); <span class="hljs-comment">// flat charge</span></code></pre></div><p>Each wrapper adds its part to what is inside and adds a line to the description. Because tax is applied first, <strong>the flat service charge is not taxed</strong>. If your country taxes service charges, the order of wrapping must change. This is the kind of detail to say aloud in an interview.</p>
+<h3 id="h-followingatable-7">Following a table</h3><ol>
+<li>The waiter takes an order for table 3: two starters and a main. Each item starts as "ordered" and the waiter observes them.</li>
+<li>A command sends the order to the chef.</li>
+<li>The kitchen marks items ready. They move preparing, then ready for pickup, and the waiter is notified.</li>
+<li>The waiter serves the order, and the items become served.</li>
+<li>The bill is produced.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> waiter takes order → chef prepares → waiter is told it is ready → serves → bill printed.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>Restaurant</code> holds tables, waiters and chefs. <code>Menu</code> holds <code>MenuItem</code>s.</li>
-<li><code>Order</code> contains <code>OrderItem</code>s, each with its own state: ordered, preparing, ready, served.</li>
-<li>Commands such as prepare and serve carry out actions.</li>
-<li><code>Bill</code> starts with a base amount; tax and service charge are decorators.</li>
+<h3 id="h-thingstonotice-8">Things to notice</h3><ul>
+<li>The bill reads each item's <strong>current menu price</strong> when the total is calculated. If the menu price changes between ordering and billing, the bill changes. Storing the price on the order item at the time of ordering is safer.</li>
+<li>The first chef is always chosen. There is no load balancing.</li>
+<li>An unknown menu item ID would cause a null reference error.</li>
+<li>Money is a <code>double</code>.</li>
+<li>Reserving tables is declared but not shown in this flow.</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>Dishes in one order are ready at different times, so the <strong>status belongs to each item</strong>, not just the order. When an item becomes ready, the waiter is notified.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>Dine-in only?</li>
-<li>Do dishes in one order progress separately?</li>
-<li>How are tax and service charged?</li>
+<h3 id="h-commonmistakes-9">Common mistakes</h3><ul>
+<li>One status for the whole order.</li>
+<li>Hard-coding tax into the total.</li>
+<li>Letting the waiter ask the kitchen repeatedly instead of being told.</li>
 </ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Manage menu, tables, reservations and staff</li>
-<li>Track each ordered item to served</li>
-<li>Bill and take payment</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>Each <code>OrderItem</code> has its own state.</li>
-<li>Preparing and serving are commands.</li>
-<li>Tax and service charge decorate the base bill, and waiters observe ready items.</li>
-</ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Hard-coding tax into the order total.</li>
-<li>Reading prices from the menu at billing time. Store the price when ordering.</li>
-<li>Reserving a table without checking the time slot.</li>
-</ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Split the bill?</strong> Assign items to people, or divide the total, giving any leftover cent to one person.</p>
-<p><strong>Ingredient stock?</strong> Reduce stock when cooking starts and hide dishes that cannot be made.</p>
-<p><strong>Priority orders in the kitchen?</strong> Put commands in a priority queue.</p>
+<h3 id="h-extendingit-10">Extending it</h3><p><strong>Split the bill.</strong> Assign items to people, or divide the total and give the leftover cent to one person.</p>
+<p><strong>Kitchen priorities.</strong> Put commands in a priority queue.</p>
+<p><strong>Stock.</strong> Reduce ingredients when cooking starts and hide dishes that cannot be made.</p>
+<h3 id="h-interviewquestions-11">Interview questions</h3><p><strong>Why the Command pattern?</strong> To separate who asks from who does, and to allow queues and logs.</p>
+<p><strong>Why decorators for the bill?</strong> Charges are optional and can be stacked in any order.</p>
+<p><strong>How would you handle a cancelled dish?</strong> Add a cancelled state that is allowed only before cooking begins.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-eachitemhasitsownstatus-3">Each item has its own status</button><button class="d3" data-jump="h-tellingthewaiter-4">Telling the waiter</button><button class="d3" data-jump="h-commandsseparatewhoasksfromwhodoes-5">Commands separate who asks from who does</button><button class="d3" data-jump="h-buildingthebill-6">Building the bill</button><button class="d3" data-jump="h-followingatable-7">Following a table</button><button class="d3" data-jump="h-thingstonotice-8">Things to notice</button><button class="d3" data-jump="h-commonmistakes-9">Common mistakes</button><button class="d3" data-jump="h-extendingit-10">Extending it</button><button class="d3" data-jump="h-interviewquestions-11">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-social-networking-service.html"><small>← Previous</small>Social Network</a>
       <a class="card" href="p-concert-ticket-booking-system.html"><small>Next →</small>Concert Ticket Booking</a>

@@ -72,47 +72,51 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>A friends-based network with posts, likes, comments and a news feed.</p>
-<p><strong>Think of it like:</strong> a group of friends sharing a pinboard.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model user, post and comment.</li>
-<li>Add friendship.</li>
-<li>Build a feed from friends' posts, newest first.</li>
-<li>Notify on likes and comments.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A social network is a set of people, the links between them, and the things they share. A good design here keeps three ideas apart: <strong>who people are</strong>, <strong>what they post</strong>, and <strong>who hears about it</strong>.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Users sign up and add friends. They write posts, and other users can like and comment. Friends are told when someone posts, and an author is told when someone likes or comments. A news feed shows posts from around the user.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Are friendships two-way (friends) or one-way (followers)?</li>
+<li>Can comments be liked or replied to?</li>
+<li>How is the feed ordered?</li>
+<li>Who sees which post?</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p>The code divides the work into small services behind a facade.</p>
+<div class="tablewrap"><table><thead><tr><th>Class</th><th>Job</th></tr></thead><tbody><tr><td><code>SocialNetworkFacade</code></td><td>the single entry point</td></tr><tr><td><code>UserService</code></td><td>creating users and friendships</td></tr><tr><td><code>PostService</code></td><td>creating posts, likes and comments</td></tr><tr><td><code>NewsFeedService</code></td><td>building the feed</td></tr><tr><td><code>PostRepository</code>, <code>UserRepository</code></td><td>storing and finding by ID</td></tr><tr><td><code>UserNotifier</code></td><td>telling people about activity</td></tr></tbody></table></div><p>Data classes are <code>User</code>, <code>Post</code> and <code>Comment</code>.</p>
+<h3 id="h-likesandcommentsareshared-3">Likes and comments are shared</h3><p>You can like and comment on a post, and also on a comment. Rather than write that twice, both extend <strong><code>CommentableEntity</code></strong>, which stores a set of likes and a list of comments.</p>
+<p>Likes are kept in a <code>Set</code>, so liking twice has no effect: a person is either in the set or not.</p>
+<h3 id="h-tellingpeoplewithobservers-4">Telling people with observers</h3><p><code>PostService</code> keeps a list of observers and calls them after each action. <code>UserNotifier</code> implements three methods:</p>
+<ul>
+<li><code>onPostCreated</code> tells all the <strong>author's friends</strong>.</li>
+<li><code>onLike</code> and <code>onComment</code> tell the <strong>author</strong>.</li>
+</ul>
+<p>The post service does not know how notifications are shown. Replacing printed messages with push notifications means writing a new observer.</p>
+<h3 id="h-feedswithstrategies-5">Feeds with strategies</h3><p><code>NewsFeedService</code> holds a <code>NewsFeedGenerationStrategy</code>. The default is chronological. A strategy that ranks by popularity is a new class, and the service can switch with <code>setStrategy</code>.</p>
+<h3 id="h-repositories-6">Repositories</h3><p>Posts are stored in a repository, and found by ID. This keeps lookup separate from the logic. The repository is a Singleton backed by a concurrent map, so it can be shared safely.</p>
+<h3 id="h-followingonepost-7">Following one post</h3><ol>
+<li>Asha creates a post. It is saved, added to her own posts, and her friends are notified.</li>
+<li>Ravi likes it. The post's like set grows by one, and Asha is notified.</li>
+<li>Ravi comments. The comment is added and Asha is notified.</li>
+<li>A friend opens their feed. The strategy collects the relevant posts and sorts them.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> become friends → one posts → the other sees it, likes it → the author is notified.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>SocialNetworkFacade</code> is the simple front for users, friends and posts.</li>
-<li><code>User</code>, <code>Post</code> and <code>Comment</code> are the core. Posts and comments share liking and commenting through <code>CommentableEntity</code>.</li>
-<li>Repositories store users and posts.</li>
-<li><code>UserNotifier</code> hears about likes and comments.</li>
-<li><code>NewsFeedService</code> builds the feed using a feed strategy.</li>
+<h3 id="h-thingstonotice-8">Things to notice</h3><ul>
+<li>The list of observers in <code>PostService</code> is a plain list, so adding observers while others are being notified would be a problem.</li>
+<li>Visibility settings do not exist: every friend sees every post.</li>
+<li>Feed generation loops through friends' posts each time. For large networks you would store a ready-made feed.</li>
+<li>A like cannot be removed.</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>Comments can be liked and replied to, just like posts. Putting that shared behaviour in one base class avoids writing it twice, and allows replies to replies.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>Friendship or one-way follow?</li>
-<li>Who can see a post?</li>
-</ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Add friends, post, like, comment</li>
-<li>Show a newest-first feed</li>
-<li>Notify on activity</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>A facade sits over user, post and feed services.</li>
-<li>Posts and comments share a <code>CommentableEntity</code> base.</li>
-<li>Feed generation is a strategy; repositories hold data.</li>
-</ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<h3 id="h-commonmistakes-9">Common mistakes</h3><ul>
 <li>Adding a friend on only one side.</li>
-<li>Letting one person like a post twice.</li>
-<li>Building the whole feed from all posts every time.</li>
+<li>Writing separate like and comment logic for posts and comments.</li>
+<li>Building the notification message inside the post.</li>
 </ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Privacy settings?</strong> Give each post a visibility (public, friends, only me) and filter the feed by it.</p>
-<p><strong>Ranked feed?</strong> Add a new feed strategy that scores posts by age and activity.</p>
-<p><strong>Notifications for millions?</strong> Put them on a queue and send in the background.</p>
+<h3 id="h-extendingit-10">Extending it</h3><p><strong>Privacy.</strong> Give each post a visibility (public, friends, only me) and filter the feed by it.</p>
+<p><strong>Ranked feeds.</strong> A strategy that scores posts by recency and engagement.</p>
+<p><strong>Scale.</strong> Send notifications through a queue and process them in the background.</p>
+<h3 id="h-interviewquestions-11">Interview questions</h3><p><strong>Why a facade?</strong> The outside world needs one simple object, not five services.</p>
+<p><strong>Why a repository?</strong> It hides how and where objects are stored.</p>
+<p><strong>How does the feed scale?</strong> Pre-compute it when posts are created (push), or build it on request (pull). Large systems combine both.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-likesandcommentsareshared-3">Likes and comments are shared</button><button class="d3" data-jump="h-tellingpeoplewithobservers-4">Telling people with observers</button><button class="d3" data-jump="h-feedswithstrategies-5">Feeds with strategies</button><button class="d3" data-jump="h-repositories-6">Repositories</button><button class="d3" data-jump="h-followingonepost-7">Following one post</button><button class="d3" data-jump="h-thingstonotice-8">Things to notice</button><button class="d3" data-jump="h-commonmistakes-9">Common mistakes</button><button class="d3" data-jump="h-extendingit-10">Extending it</button><button class="d3" data-jump="h-interviewquestions-11">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-library-management-system.html"><small>← Previous</small>Library Management</a>
       <a class="card" href="p-restaurant-management-system.html"><small>Next →</small>Restaurant Management</a>

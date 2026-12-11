@@ -72,48 +72,40 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>A professional network with profiles, connection requests, posts, a feed and notifications.</p>
-<p><strong>Think of it like:</strong> an address book where people must accept before they are added.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Pick a small core: member, connection request, post.</li>
-<li>Add accept and reject for requests.</li>
-<li>Build the feed from your connections' posts.</li>
-<li>Notify on likes, comments and requests.</li>
-</ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> Asha sends a request → Ben accepts → Ben posts → it appears in Asha's feed.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>LinkedInSystem</code> is the entry point.</li>
-<li><code>Member</code> has a <code>Profile</code> with <code>Experience</code> and <code>Education</code>.</li>
-<li><code>Connection</code> is a request between two members, with a status such as pending or accepted.</li>
-<li><code>Post</code>, <code>Comment</code> and <code>Like</code> make up activity. <code>NewsFeed</code> shows it.</li>
-<li>Separate services handle connections, the feed, notifications and search.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>LinkedIn is a professional social network: profiles, connections, posts and a news feed. It is a good test of keeping a large system organised, because it is easy to end up with one enormous class.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Members register and keep a profile with experience and education. They send connection requests, which the other person can accept. Members write posts that others can like and comment on, and each member sees a feed made from their connections' posts. They get notifications about requests and activity, and can search for other members by name.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Are connections two-way (as on LinkedIn) or one-way (as on a follow network)?</li>
+<li>How should the feed be ordered?</li>
+<li>Can a request be withdrawn or rejected?</li>
+<li>Which events create notifications?</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>A connection is not just a list of friends. It has a life of its own: sent, then accepted, rejected or withdrawn. Modelling it as its own object lets you store who asked, when, and what happened.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>Which features matter in this session? The full product is far too big.</li>
-<li>How is the feed ordered?</li>
-</ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Register and build a profile</li>
-<li>Send and accept connections</li>
-<li>Post, like, comment and see a feed</li>
-<li>Search members by name</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>Separate services for connections, feed, notifications and search.</li>
-<li>Posts and members use Observer for notifications.</li>
-<li>Feed ordering is a strategy, chronological here.</li>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p>The code splits the work into <strong>services</strong>, each with one job, and a facade in front:</p>
+<div class="tablewrap"><table><thead><tr><th>Class</th><th>Job</th></tr></thead><tbody><tr><td><code>LinkedInSystem</code></td><td>the single entry point</td></tr><tr><td><code>ConnectionService</code></td><td>sending and accepting requests</td></tr><tr><td><code>NewsFeedService</code></td><td>storing posts and building feeds</td></tr><tr><td><code>NotificationService</code></td><td>delivering notifications</td></tr><tr><td><code>SearchService</code></td><td>finding members by name</td></tr></tbody></table></div><p>Data classes are <code>Member</code>, <code>Profile</code> (with <code>Experience</code> and <code>Education</code>), <code>Post</code>, <code>Comment</code>, <code>Like</code>, <code>Connection</code> and <code>Notification</code>.</p>
+<h3 id="h-aconnectionisitsownobject-3">A connection is its own object</h3><p>When Asha asks to connect with Ravi, the system creates a <strong><code>Connection</code></strong> with a status (<code>PENDING</code>, <code>ACCEPTED</code>, <code>REJECTED</code>, <code>WITHDRAWN</code>) and stores it under a request ID. Ravi accepts by quoting that ID. Only then does the service add each member to the other's list, so the link becomes two-way.</p>
+<p>Treating the request as an object gives it a life of its own. You can say who asked, when, and what happened to it, which a plain list of friends cannot.</p>
+<h3 id="h-likesandcommentsreachtheauthor-4">Likes and comments reach the author</h3><p>A <code>Post</code> extends a <code>Subject</code>, and its author is added as an observer when the post is created. Liking or commenting creates a notification and tells the observers, so the author hears about it. This is the <strong>Observer</strong> pattern, and the post does not need to know how a notification is shown.</p>
+<h3 id="h-buildingthefeed-5">Building the feed</h3><p>For the member asking, the feed service collects every post by each of their connections, then sorts them through a <strong>Strategy</strong> (<code>FeedSortingStrategy</code>). Right now the only strategy is chronological, but a "most popular first" strategy would be a new class.</p>
+<h3 id="h-thingsthiscodedoesnothandle-6">Things this code does not handle</h3><ul>
+<li>Nothing stops a duplicate request, or a request to yourself.</li>
+<li>Statuses <code>REJECTED</code> and <code>WITHDRAWN</code> exist, but there are no methods that set them.</li>
+<li>Your own posts do not appear in your feed, only your connections'.</li>
+<li>Feeds are built by scanning every connection's posts on each view. That is fine for a demo and slow for thousands of connections.</li>
+<li>Searching compares every member's name.</li>
 </ul>
 <h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>One giant class that does profiles, feed, search and messaging.</li>
-<li>Allowing duplicate requests, or a request to yourself.</li>
-<li>Adding the connection on only one side.</li>
+<li>One big class doing profiles, feed, search and messaging.</li>
+<li>Adding the connection to one member only.</li>
+<li>Sorting the feed inside the feed class, which hides the choice.</li>
 </ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Feed for a member with many connections?</strong> Either collect posts when the feed is opened (simple, slow to read), or push each new post into followers' feeds (fast to read, costly for popular members). Large systems mix both.</p>
-<p><strong>Mutual connections?</strong> Intersect the two members' connection sets.</p>
-<p><strong>Suggest people?</strong> Start with friends of friends, ranked by how many connections you share.</p>
+<h3 id="h-extendingit-8">Extending it</h3><p><strong>Recommendations.</strong> Suggest friends of friends, ranked by how many connections you share.</p>
+<p><strong>Faster feeds.</strong> Pre-compute a feed for each member when a post is created, and trade storage for read speed.</p>
+<p><strong>Privacy.</strong> Give each post a visibility and filter the feed by it.</p>
+<h3 id="h-interviewquestions-9">Interview questions</h3><p><strong>Why a facade at the front?</strong> Callers deal with one object and do not need to know the services exist.</p>
+<p><strong>How would you find mutual connections?</strong> Intersect the two members' connection sets.</p>
+<p><strong>Pull or push for feeds?</strong> Pull (build at read time) is simple but slow for popular members; push (build at write time) is fast to read and costly to write. Large systems mix both.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-aconnectionisitsownobject-3">A connection is its own object</button><button class="d3" data-jump="h-likesandcommentsreachtheauthor-4">Likes and comments reach the author</button><button class="d3" data-jump="h-buildingthefeed-5">Building the feed</button><button class="d3" data-jump="h-thingsthiscodedoesnothandle-6">Things this code does not handle</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-extendingit-8">Extending it</button><button class="d3" data-jump="h-interviewquestions-9">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-atm.html"><small>← Previous</small>ATM</a>
       <a class="card" href="p-lru-cache.html"><small>Next →</small>LRU Cache</a>

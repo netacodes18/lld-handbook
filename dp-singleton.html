@@ -73,6 +73,12 @@
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
     <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a class that only ever has one object, and gives everyone the same one.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of a <strong>country's president</strong>. Everyone who says "the president" means the same person, and nobody can simply create a second one.</p>
+<p>Anyone asking for the object gets the one that already exists.</p>
+<p><strong>Remember:</strong> one instance, one way to reach it.</p>
+</blockquote>
 <h3 id="h-whatisit-0">What is it?</h3><p>Normally every time you write <code>new</code>, you get a fresh object. Create ten <code>User</code> objects and you have ten different users. That is usually what you want.</p>
 <p>Some things are different. Your app should have <strong>one</strong> set of settings, <strong>one</strong> logger writing to the log file, <strong>one</strong> pool of database connections. A Singleton is a class built so that a second object cannot be made. Whoever asks gets the object that already exists.</p>
 <p>So a Singleton promises two things:</p>

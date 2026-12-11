@@ -72,45 +72,52 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Sell numbered seats for concerts without ever selling one twice.</p>
-<p><strong>Think of it like:</strong> a box office where two people point at the same seat at once.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model concert, seat, user and booking.</li>
-<li>Check that every requested seat is free.</li>
-<li>Take them all in one protected step.</li>
-<li>Release them if cancelled.</li>
-</ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> two users want A1 → one gets in first → A1 is booked → the other is told it is gone.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>Concert</code> has an artist, venue, date and seats.</li>
-<li><code>Seat</code> has a type, price and status.</li>
-<li><code>Booking</code> ties a <code>User</code> to chosen seats and is pending, confirmed or cancelled.</li>
-<li><code>ConcertTicketBookingSystem</code> searches and books.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>Selling tickets is a problem of <strong>fairness under pressure</strong>. When a popular concert opens, thousands of people want the same few seats at the same instant. The design must make sure each seat is sold once, and that a person buying several seats gets all of them or none.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Concerts have an artist, venue, date and a set of seats of different types (regular, premium, VIP) with prices. Users search for concerts, choose seats, and book them. A booking can later be cancelled, which frees the seats.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Are seats chosen individually or assigned?</li>
+<li>How long can a person hold seats while paying?</li>
+<li>Can part of a booking be cancelled?</li>
+<li>What if payment fails?</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>Thousands try to buy the same seats at once. Booking several seats must be <strong>all or nothing</strong>: if one is taken, release the others and tell the user.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>How big is the rush at release time?</li>
-<li>Are seats held during payment?</li>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><ul>
+<li><strong><code>ConcertTicketBookingSystem</code></strong> is the Singleton that holds concerts and bookings.</li>
+<li><strong><code>Concert</code></strong> has an artist, venue, date and seats.</li>
+<li><strong><code>Seat</code></strong> has a number, type, price and status.</li>
+<li><strong><code>Booking</code></strong> links a user, a concert and a list of seats, with its own status and total price.</li>
+<li><strong><code>User</code></strong> is the buyer.</li>
 </ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Search concerts and view seats</li>
-<li>Book several seats together, cancel</li>
+<h3 id="h-thekeyruleallornothing-3">The key rule: all or nothing</h3><p>A user wants seats A1, A2 and A3. If A3 is already taken, they should not end up owning A1 and A2. The code makes this explicit inside a locked section:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">synchronized</span> (lock) {
+    <span class="hljs-keyword">for</span> (Seat seat : seats)
+        <span class="hljs-keyword">if</span> (seat.getStatus() != SeatStatus.AVAILABLE)
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SeatNotAvailableException</span>(...);   <span class="hljs-comment">// nothing changed yet</span>
+    seats.forEach(Seat::book);                          <span class="hljs-comment">// now take them all</span>
+    ...
+}</code></pre></div><p>It <strong>checks every seat first</strong>, and only if all are free does it book them. The lock ensures nobody can change a seat between the check and the booking.</p>
+<h3 id="h-twolevelsofprotection-4">Two levels of protection</h3><p><code>Seat.book()</code> is also <code>synchronized</code> and throws if the seat is not available. This second layer protects the seat even if some other code tried to book it outside the main lock.</p>
+<h3 id="h-thelifeofabooking-5">The life of a booking</h3><p>A booking starts <code>PENDING</code>, becomes <code>CONFIRMED</code>, and can end <code>CANCELLED</code>. Cancelling only works on a confirmed booking, and releases the seats, which only works if they were booked. These small checks stop impossible transitions, such as cancelling twice and releasing seats twice.</p>
+<h3 id="h-search-6">Search</h3><p><code>searchConcerts</code> matches on artist, venue and exact date and time together, ignoring case for the text. That is strict: you need to know all three. A real search would let any combination be left blank.</p>
+<h3 id="h-thingstonotice-7">Things to notice</h3><ul>
+<li>There is <strong>one lock for the whole system</strong>. A person booking Concert A waits for someone booking Concert B. Locking per concert, or per seat, would be much faster.</li>
+<li>Payment is a placeholder, and the booking is confirmed immediately. If payment could fail, the seats would already be booked, and the code has nothing to give them back.</li>
+<li>The <code>RESERVED</code> seat status exists but is unused. It is exactly what you would need for <strong>holding seats while the customer pays</strong>.</li>
+<li>Nothing checks that the seats in a request belong to the given concert.</li>
 </ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>Booking locks while it checks and takes seats, so it is all or nothing.</li>
-<li>Seat <code>book</code> and <code>release</code> are synchronized.</li>
-<li>A custom exception reports an unavailable seat.</li>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>Checking availability and booking in separate unprotected steps.</li>
+<li>Booking seats one at a time, leaving a partial result on failure.</li>
+<li>One lock for everything.</li>
+<li>Never freeing seats from unpaid bookings.</li>
 </ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Checking availability, then booking in a separate unprotected step.</li>
-<li>One lock for every concert.</li>
-<li>Never freeing seats from abandoned payments.</li>
-</ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Hold seats for ten minutes?</strong> Mark them reserved with an expiry, and release them if payment does not arrive.</p>
-<p><strong>Huge demand?</strong> Put buyers in a waiting queue and let a few through at a time.</p>
-<p><strong>Several servers?</strong> A lock inside one program is not enough. Update the seat in the database only where its status is still available.</p>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>Hold for ten minutes.</strong> Mark seats as reserved with an expiry. A timer returns them to available if payment does not arrive.</p>
+<p><strong>Heavy demand.</strong> Place buyers in a waiting queue and let a few through at a time.</p>
+<p><strong>Several servers.</strong> A lock inside one program is not enough. Update the seat in the database only if its status is still available.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Why check all seats before booking any?</strong> To guarantee all-or-nothing without needing to undo.</p>
+<p><strong>How do you make it faster?</strong> Lock per concert, or per seat in a consistent order to avoid deadlock.</p>
+<p><strong>How would you sell the same seat across several servers?</strong> A conditional database update, such as "set booked where status is available", succeeds for exactly one buyer.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-thekeyruleallornothing-3">The key rule: all or nothing</button><button class="d3" data-jump="h-twolevelsofprotection-4">Two levels of protection</button><button class="d3" data-jump="h-thelifeofabooking-5">The life of a booking</button><button class="d3" data-jump="h-search-6">Search</button><button class="d3" data-jump="h-thingstonotice-7">Things to notice</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-restaurant-management-system.html"><small>← Previous</small>Restaurant Management</a>
       <a class="card" href="p-cricinfo.html"><small>Next →</small>CricInfo</a>

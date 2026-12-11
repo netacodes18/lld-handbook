@@ -72,48 +72,59 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Two players mark a grid in turn until someone lines up their symbol or the board fills.</p>
-<p><strong>Think of it like:</strong> the paper game, with a referee watching every move.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model board, cell, player and symbol.</li>
-<li>Check a move is legal before placing it.</li>
-<li>After each move check rows, columns and diagonals.</li>
-<li>Stop the game on win or draw.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>Tic Tac Toe is small enough to finish in a short time, yet it contains most of the ideas that bigger board games need: players, a board, turns, a win rule and an end state.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Two players take turns placing X and O on a 3x3 grid. The first to fill a row, column or diagonal wins. If the grid fills with no winner, it is a draw. A scoreboard remembers who has won.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Is the board always 3x3, or N x N?</li>
+<li>Can a game be undone, or restarted?</li>
+<li>Do scores last between games?</li>
+<li>Should there be a computer player?</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><ul>
+<li><strong><code>TicTacToeSystem</code></strong> creates games and owns the scoreboard.</li>
+<li><strong><code>Game</code></strong> runs one match: the board, both players and whose turn it is.</li>
+<li><strong><code>Board</code></strong> is a grid of <strong><code>Cell</code></strong> objects. It checks that a position is valid before placing a symbol.</li>
+<li><strong><code>Player</code></strong> has a name and a <strong><code>Symbol</code></strong> (X or O).</li>
+<li><strong><code>WinningStrategy</code></strong> has three implementations for rows, columns and diagonals.</li>
+<li><strong><code>GameState</code></strong> has classes for in progress, winner and draw.</li>
+<li><strong><code>Scoreboard</code></strong> listens for finished games.</li>
+</ul>
+<h3 id="h-checkingforawinwithstrategies-3">Checking for a win with strategies</h3><p>After every move, the game asks each strategy in turn: "does this player have a complete line?"</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">for</span> (WinningStrategy strategy : winningStrategies) {
+    <span class="hljs-keyword">if</span> (strategy.checkWinner(board, player)) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}
+<span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;</code></pre></div><p>Each strategy is a few lines. If you invented a new rule (say, four corners also win), you would add a class and one entry in the list, and nothing else changes.</p>
+<h3 id="h-thegameisinastage-4">The game is in a stage</h3><p><code>InProgressState</code> handles a move like this:</p>
+<ol>
+<li>Is it this player's turn? If not, throw an error.</li>
+<li>Place the symbol (the board rejects out-of-range or occupied cells).</li>
+<li>If the player now has a line, record the winner and move to <code>WinnerState</code>.</li>
+<li>Otherwise, if the board is full, it is a draw.</li>
+<li>Otherwise, switch players.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> X plays → O plays → ... → X completes a line → scoreboard adds a win for X.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>TicTacToeSystem</code> creates games and keeps the scoreboard.</li>
-<li><code>Game</code> runs one match: whose turn it is and what state it is in.</li>
-<li><code>Board</code> is a grid of <code>Cell</code> objects. <code>Player</code> has a <code>Symbol</code>, X or O.</li>
-<li><code>WinningStrategy</code> has separate classes for rows, columns and diagonals.</li>
-<li><code>GameState</code> classes cover in progress, won and draw.</li>
-<li><code>Scoreboard</code> listens for the result.</li>
+<p>Once a game is finished, <code>WinnerState</code> and <code>DrawState</code> simply refuse any further move. You do not need an <code>if (gameOver)</code> check scattered through the code.</p>
+<p>Note the order of steps three and four. <strong>A win must be checked before a draw</strong>, because the last square on a full board can also complete a line.</p>
+<h3 id="h-invalidmovesdonotcostaturn-5">Invalid moves do not cost a turn</h3><p>The board throws an error for a bad move before the code reaches <code>switchPlayer()</code>. So a player who picks an occupied cell is simply asked to try again.</p>
+<h3 id="h-thescoreboardasanobserver-6">The scoreboard as an observer</h3><p>The game announces when its status leaves "in progress". The scoreboard listens and adds a point for the winner. The game does not know scores exist, which is the <strong>Observer</strong> pattern at work.</p>
+<h3 id="h-thingstonotice-7">Things to notice</h3><ul>
+<li>The board is fixed at 3x3 in <code>Game</code>'s constructor, though <code>Board</code> itself accepts any size.</li>
+<li>Draws are not recorded on the scoreboard, only wins.</li>
+<li>Each win check scans a full row, column or diagonal. That is cheap for 3x3 and slow for very large boards.</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>Checking for a winner. After each move, the game asks each winning strategy "does anyone have a full line?". If none says yes and the board is full, it is a draw. Check for a win <strong>before</strong> a draw, because the last empty square can still complete a line.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>Always 3x3, or N x N?</li>
-<li>Do scores persist across games?</li>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>Not rejecting moves from the wrong player.</li>
+<li>Switching turns after an invalid move.</li>
+<li>Testing for a draw before a win.</li>
+<li>Hard-coding the board size in many places.</li>
 </ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Validate moves and turns</li>
-<li>Detect a win or draw</li>
-<li>Keep a scoreboard</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>Row, column and diagonal checks are separate <code>WinningStrategy</code> classes.</li>
-<li>Game state objects refuse moves after the end.</li>
-<li>The scoreboard observes the game.</li>
-</ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Allowing a move on a filled cell or outside the board.</li>
-<li>Switching turns even when the move was invalid.</li>
-<li>Accepting moves after someone has already won.</li>
-</ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Detect a win quickly on a large board?</strong> Keep a running total for each row, column and diagonal: add 1 for X and subtract 1 for O. A total of N or -N is a win, so each move needs only a few additions.</p>
-<p><strong>Add a computer player?</strong> Give players a "choose move" method. The computer can pick a random empty cell, or use minimax to play perfectly on 3x3.</p>
-<p><strong>Undo a move?</strong> Keep a stack of moves and clear the last cell.</p>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>N x N and fast wins.</strong> Keep a running total for each row, column and both diagonals, adding 1 for one player and subtracting 1 for the other. A total of N or -N is a win, so each move needs only a few additions.</p>
+<p><strong>A computer player.</strong> Give players a <code>chooseMove</code> method. A computer can pick a random empty cell, or use minimax to play perfectly.</p>
+<p><strong>Undo.</strong> Keep a stack of moves and clear the last cell.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Why strategies for winning?</strong> Each rule is separate, testable and replaceable.</p>
+<p><strong>Why states?</strong> They remove the need to check "is the game over?" in every method.</p>
+<p><strong>What is the cost of checking a win?</strong> Checking all lines is linear in the board size per move. The running-total trick reduces it to constant.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-checkingforawinwithstrategies-3">Checking for a win with strategies</button><button class="d3" data-jump="h-thegameisinastage-4">The game is in a stage</button><button class="d3" data-jump="h-invalidmovesdonotcostaturn-5">Invalid moves do not cost a turn</button><button class="d3" data-jump="h-thescoreboardasanobserver-6">The scoreboard as an observer</button><button class="d3" data-jump="h-thingstonotice-7">Things to notice</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-lru-cache.html"><small>← Previous</small>LRU Cache</a>
       <a class="card" href="p-pub-sub-system.html"><small>Next →</small>Pub Sub</a>

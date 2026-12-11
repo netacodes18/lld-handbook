@@ -72,46 +72,53 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Hold users' money in accounts, link payment methods and move funds, across currencies.</p>
-<p><strong>Think of it like:</strong> a purse that can hold several currencies and send money to friends.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model user, account, payment method and transaction.</li>
-<li>Never let a balance go below zero.</li>
-<li>Make a transfer take from one and give to the other as one step.</li>
-<li>Convert currency where they differ.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A digital wallet stores money and moves it between people. The problem is small, but it forces you to think about the most important rule in finance code: <strong>money must never appear or disappear.</strong></p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Users have accounts in different currencies. They can add payment methods, and transfer money between accounts. Every transfer is recorded in both accounts' history, and if the currencies differ, the amount is converted.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Which currencies, and where do exchange rates come from?</li>
+<li>Can a balance go negative?</li>
+<li>What if two transfers happen at once?</li>
+<li>What if something fails halfway?</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><ul>
+<li><strong><code>DigitalWallet</code></strong> is the service and a Singleton. It holds users, accounts and payment methods.</li>
+<li><strong><code>Account</code></strong> has a balance in one currency and a list of transactions.</li>
+<li><strong><code>PaymentMethod</code></strong>, with <code>BankAccount</code> and <code>CreditCard</code>, is a way to put money in or out.</li>
+<li><strong><code>CurrencyConverter</code></strong> changes amounts between currencies.</li>
+<li><strong><code>Transaction</code></strong> records who sent what to whom.</li>
+</ul>
+<h3 id="h-moneyisnotadouble-3">Money is not a <code>double</code></h3><p>The balance is a <code>BigDecimal</code>. A <code>double</code> cannot hold 0.1 exactly, and tiny errors add up. <code>BigDecimal</code> stores decimal numbers exactly, and you control rounding.</p>
+<h3 id="h-protectingthebalance-4">Protecting the balance</h3><p><code>deposit</code> and <code>withdraw</code> are <code>synchronized</code>, so two threads cannot change one balance at once. Withdrawal checks <code>balance &gt;= amount</code> and subtracts in the same locked method, and throws <code>InsufficientFundsException</code> otherwise. This is <strong>check and act as one step</strong>, again.</p>
+<h3 id="h-transferringbetweencurrencies-5">Transferring between currencies</h3><p>The converter keeps rates relative to US dollars. To convert, it multiplies by the source rate and divides by the target rate. A transfer works like this:</p>
+<ol>
+<li>If the amount is in a different currency from the sending account, convert it.</li>
+<li>Withdraw from the source account.</li>
+<li>If the receiving account uses another currency, convert again.</li>
+<li>Deposit into the receiving account.</li>
+<li>Create one transaction and add it to both accounts.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> Asha sends 10 USD → her balance drops → it is converted → Ben's EUR balance rises → both histories record it.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>DigitalWallet</code> creates users and accounts and transfers money.</li>
-<li><code>Account</code> has a balance, a currency and a list of transactions.</li>
-<li><code>PaymentMethod</code> covers credit cards and bank accounts.</li>
-<li><code>CurrencyConverter</code> converts between currencies.</li>
+<h3 id="h-whythewholetransferislocked-6">Why the whole transfer is locked</h3><p><code>transferFunds</code> is <code>synchronized</code> on the wallet itself. That means only one transfer runs at a time across the entire system. It is easy to reason about and it avoids <strong>deadlock</strong>, which is when two transfers each lock one account and wait forever for the other (A to B at the same time as B to A).</p>
+<p>The price is speed: unrelated transfers wait for each other. A better design locks only the two accounts involved, <strong>always in the same order</strong>, for example by account ID, so that two threads can never wait on each other in a circle.</p>
+<h3 id="h-thingsthiscodedoesnothandle-7">Things this code does not handle</h3><ul>
+<li>If the deposit fails <strong>after</strong> the withdrawal succeeded, the money is gone, because there is no rollback. Real systems wrap both steps in a transaction.</li>
+<li>Exchange rates are fixed numbers inside the class. In practice they change, and each transaction should record the rate used.</li>
+<li>Transfers have no unique ID checking, so sending the same request twice moves the money twice. A unique request key fixes this.</li>
+<li>Payment methods exist but are not used by the transfer.</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>A transfer is two changes: take from one account, add to another. Both must happen or neither. And if A pays B while B pays A, each thread can lock one account and wait forever for the other. This is <strong>deadlock</strong>. Always lock accounts in the same order, for example by account ID.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>Who sets exchange rates, and when?</li>
-<li>Do transfers need to be reversible?</li>
-</ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Create users, accounts and payment methods</li>
-<li>Transfer funds with a transaction history</li>
-<li>Reject overdrafts</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>Money uses <code>BigDecimal</code>, never floating point.</li>
-<li><code>transferFunds</code> is synchronized so debit and credit happen together.</li>
-<li><code>PaymentMethod</code> is extended by card and bank account.</li>
-</ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Using floating point for money. Use <code>BigDecimal</code> or whole minor units.</li>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>Using <code>double</code> for money.</li>
 <li>Checking the balance outside the lock.</li>
-<li>Changing a balance without recording a transaction.</li>
+<li>Not recording the transaction.</li>
+<li>Locking two accounts in a different order each time.</li>
 </ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>The same request sent twice?</strong> Give each transfer a unique ID and refuse to run one already done.</p>
-<p><strong>Daily limits?</strong> Add up today's outgoing transactions inside the same lock.</p>
-<p><strong>Exchange rates changing?</strong> Record the rate used on each transaction.</p>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>Daily limits.</strong> Total today's outgoing transactions inside the same lock.</p>
+<p><strong>Refunds.</strong> A new transaction that reverses an earlier one, never an edit of history.</p>
+<p><strong>Fees.</strong> A fee strategy applied during transfer.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Why <code>BigDecimal</code>?</strong> Exact decimal arithmetic.</p>
+<p><strong>What is deadlock, and how do you avoid it here?</strong> Two threads wait on each other's locks. Lock accounts in a consistent order.</p>
+<p><strong>How would you make transfers safe across servers?</strong> Use a database transaction, so both updates succeed or neither does.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-moneyisnotadouble-3">Money is not a double</button><button class="d3" data-jump="h-protectingthebalance-4">Protecting the balance</button><button class="d3" data-jump="h-transferringbetweencurrencies-5">Transferring between currencies</button><button class="d3" data-jump="h-whythewholetransferislocked-6">Why the whole transfer is locked</button><button class="d3" data-jump="h-thingsthiscodedoesnothandle-7">Things this code does not handle</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-hotel-management-system.html"><small>← Previous</small>Hotel Management</a>
       <a class="card" href="p-airline-management-system.html"><small>Next →</small>Airline Management</a>

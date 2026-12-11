@@ -72,48 +72,56 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Control several lifts: pick one for each hall call and have it serve floors sensibly.</p>
-<p><strong>Think of it like:</strong> a dispatcher sending the closest sensible taxi.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model one lift: current floor, direction, pending stops.</li>
-<li>Make it keep going one way until nothing is left that way.</li>
-<li>Add several lifts.</li>
-<li>Write the rule for choosing which one answers a call.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>An elevator system decides <strong>which lift should go where</strong>, and what each lift should do next. It is a classic because it mixes state, scheduling and concurrency in a setting everyone knows.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>A building with several lifts. People press a button in the hall to call a lift (going up or down), then press a floor inside it. The system chooses a lift for each hall call. Every lift moves one floor at a time, serving the requests assigned to it, and a display shows where each lift is.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>How many lifts and floors?</li>
+<li>Is every request from the hall, or also from inside?</li>
+<li>How should a lift be chosen?</li>
+<li>Is there a weight limit or an emergency stop?</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p><strong><code>ElevatorSystem</code></strong> is the front desk. It offers <code>requestElevator(floor, direction)</code> for hall calls and <code>selectFloor(elevatorId, floor)</code> for button presses inside.</p>
+<p><strong><code>Elevator</code></strong> is one lift. It runs on its own thread and moves once every second.</p>
+<p><strong><code>Request</code></strong> holds a target floor, a direction and where it came from (<code>INTERNAL</code> or <code>EXTERNAL</code>).</p>
+<p><strong><code>ElevatorState</code></strong> has three classes: idle, moving up and moving down.</p>
+<p><strong><code>ElevatorSelectionStrategy</code></strong> picks a lift. The code includes a nearest-lift strategy.</p>
+<p><strong><code>ElevatorDisplay</code></strong> is told every time a lift moves or changes direction.</p>
+<h3 id="h-howaliftdecideswheretogo-3">How a lift decides where to go</h3><p>A lift should not rush to whichever button was pressed last. It keeps going in one direction and serves every stop on the way, like a bus on a route, then turns around.</p>
+<p>To do that, each lift keeps <strong>two sorted sets of floors</strong>:</p>
+<ul>
+<li><code>upRequests</code>, sorted lowest first</li>
+<li><code>downRequests</code>, sorted highest first</li>
+</ul>
+<p>While moving up, the next stop is simply the first floor in the up set. A set also removes duplicates, so two people pressing floor 7 cause one stop.</p>
+<h3 id="h-thethreestates-4">The three states</h3><div class="tablewrap"><table><thead><tr><th>State</th><th>What it does on each tick</th></tr></thead><tbody><tr><td>Idle</td><td>if there are up requests, start moving up; otherwise if there are down requests, start moving down; else wait</td></tr><tr><td>Moving up</td><td>move one floor up; remove the floor if it is a stop; if no up requests remain, become idle</td></tr><tr><td>Moving down</td><td>the same in reverse</td></tr></tbody></table></div><p>A new request also depends on the state. When idle, a floor above goes into the up set and one below into the down set. When moving up, a hall call going UP at or above the lift is accepted into the up set, while a DOWN call waits in the down set until the lift turns.</p>
+<h3 id="h-choosingalift-5">Choosing a lift</h3><p>The nearest-lift strategy first filters out unsuitable lifts: an idle lift is fine, and a moving lift is only suitable when it is heading the same way and has not already passed the caller. Among those it picks the smallest distance. A lift travelling away from you is excluded even if it is close.</p>
+<h3 id="h-followingonecall-6">Following one call</h3><ol>
+<li>Someone on floor 6 presses UP.</li>
+<li>The strategy chooses lift 2, which is idle on floor 4.</li>
+<li>The request is added to lift 2's up set, and on the next tick it goes to the moving-up state.</li>
+<li>It reaches 6, removes the stop and becomes idle (or continues to further stops).</li>
+<li>The person presses 9 inside, which goes through <code>selectFloor</code> into the same lift.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> call from floor 5 → nearest lift is picked → it travels up → you press 9 → it adds the stop.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>ElevatorSystem</code> receives calls from floors and from inside cabins.</li>
-<li><code>Elevator</code> runs on its own thread, moving floor by floor.</li>
-<li><code>Request</code> says which floor, and whether it came from the hall or the cabin.</li>
-<li><code>ElevatorState</code> classes: idle, moving up and moving down.</li>
-<li><code>ElevatorSelectionStrategy</code> chooses which lift answers a call.</li>
-<li><code>ElevatorDisplay</code> shows each lift's position.</li>
+<h3 id="h-thingsthiscodedoesnothandle-7">Things this code does not handle</h3><ul>
+<li>If <strong>no lift is suitable</strong>, the hall call is not queued anywhere, so it can be lost.</li>
+<li><code>addRequest</code> is <code>synchronized</code>, but the lift's own <code>move()</code> runs on another thread without that lock, and the sorted sets are not thread safe. Two threads could touch them at once.</li>
+<li>A request for the floor the lift is already on, while idle, does nothing.</li>
+<li>Doors, weight limits and emergency stops are not modelled.</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>A lift should not jump to whoever pressed first. It should keep going in one direction, serving every request on the way, then turn around. Keeping upward and downward stops in two sorted sets makes "what is my next floor?" easy.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>How many cars and floors?</li>
-<li>Is there a weight limit?</li>
-<li>Optimise for waiting time or energy?</li>
-</ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Hall calls and in-car floor selection</li>
-<li>Choose a car and move it through its requests</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>Each elevator is its own thread.</li>
-<li>Idle, moving up and moving down states decide how requests are accepted.</li>
-<li>Car selection is a strategy (nearest first), and displays observe movement.</li>
-</ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Serving requests strictly in the order received, so the lift zig-zags.</li>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>Serving requests in the order pressed, so the lift zig-zags.</li>
 <li>Choosing the nearest lift even when it is moving away.</li>
-<li>Several threads changing the request set without protection.</li>
+<li>Using a plain list, which makes "next stop" a search.</li>
+<li>Forgetting that requests come from different threads.</li>
 </ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Weight limit?</strong> The cabin reports its load; when full it skips hall calls but still serves cabin requests.</p>
-<p><strong>Peak hours?</strong> Swap in a different selection strategy, for example sending idle lifts back to the ground floor in the morning.</p>
-<p><strong>Maintenance mode?</strong> Add a state that accepts no new requests.</p>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>Peak hours.</strong> Swap in a strategy that sends idle lifts to the ground floor in the morning.</p>
+<p><strong>Maintenance mode.</strong> Add a state that accepts no new requests.</p>
+<p><strong>Capacity.</strong> When full, the lift skips hall calls and serves only its passengers.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Why two sets rather than one?</strong> Moving up and down each want their own order.</p>
+<p><strong>Why State?</strong> The same call, "add request" or "move", means different things in each state.</p>
+<p><strong>How would you make it thread safe?</strong> Lock around every access to a lift's request sets, or push all changes through one queue per lift.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-howaliftdecideswheretogo-3">How a lift decides where to go</button><button class="d3" data-jump="h-thethreestates-4">The three states</button><button class="d3" data-jump="h-choosingalift-5">Choosing a lift</button><button class="d3" data-jump="h-followingonecall-6">Following one call</button><button class="d3" data-jump="h-thingsthiscodedoesnothandle-7">Things this code does not handle</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-pub-sub-system.html"><small>← Previous</small>Pub Sub</a>
       <a class="card" href="p-car-rental-system.html"><small>Next →</small>Car Rental</a>

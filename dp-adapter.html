@@ -73,6 +73,12 @@
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
     <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a translator that lets two things with different interfaces work together.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of a <strong>travel plug adapter</strong>. Your charger does not change, and neither does the foreign wall socket. The adapter sits between them.</p>
+<p>It translates one interface into the one you expect.</p>
+<p><strong>Remember:</strong> make something fit without changing it.</p>
+</blockquote>
 <h3 id="h-whatisit-0">What is it?</h3><p>You have code expecting one shape and a useful class with another. An Adapter sits between them, implements what you expect, and passes calls on in the form the other class understands.</p>
 <p>Think of a travel plug adapter. Neither your charger nor the foreign socket changes.</p>
 <h3 id="h-theproblem-1">The problem</h3><p>Your app uses a <code>PaymentGateway</code> with <code>pay(int dollars)</code>. A new provider's library offers <code>makeCharge(long cents, String currency)</code>. You cannot edit their library, and you do not want its method names spread through your code.</p>

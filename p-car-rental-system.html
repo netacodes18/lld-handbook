@@ -72,47 +72,47 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Let customers search a fleet, reserve a car for dates, and pay.</p>
-<p><strong>Think of it like:</strong> a hotel booking, but for cars.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model car, customer and reservation.</li>
-<li>Search cars that are free for the dates.</li>
-<li>Reserve in a way that two people can't take the same car.</li>
-<li>Take payment.</li>
-</ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> search SUVs → pick one → reserve → pay → the car shows as booked for those dates.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>CarRentalSystem</code> adds cars, searches, reserves and cancels.</li>
-<li><code>Car</code> has a type, price and status. <code>Customer</code> is the renter.</li>
-<li><code>Reservation</code> links a customer, a car and a date range.</li>
-<li><code>PaymentProcessor</code> has credit card and PayPal versions.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>Renting a car looks like a simple inventory problem: a car is either free or taken. In reality, a car is free on some <strong>dates</strong> and booked on others, so the key skill is handling date ranges.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>A rental company with a fleet of cars. A customer searches by make, model and dates, reserves a car, pays, and can cancel. The system must never rent one car to two people on overlapping dates.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Are reservations by day or by hour?</li>
+<li>Can a car be returned and rented out on the same day?</li>
+<li>Is payment taken at booking or at pickup?</li>
+<li>What happens to a booking if the car breaks down?</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>A car is not simply "available" or "not". It can be booked next week and free today. Availability must be worked out from <strong>date ranges</strong>. Two ranges overlap if each one starts before the other ends. Check this and create the reservation as one locked step.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>Several branches, or one?</li>
-<li>Can reservations be changed?</li>
-<li>When is payment taken?</li>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><ul>
+<li><strong><code>CarRentalSystem</code></strong> is the single entry point: <code>addCar</code>, <code>searchCars</code>, <code>makeReservation</code>, <code>cancelReservation</code> and <code>processPayment</code>.</li>
+<li><strong><code>Car</code></strong> has a make, model, year, licence plate, a daily price and an availability flag.</li>
+<li><strong><code>Customer</code></strong> is the renter.</li>
+<li><strong><code>Reservation</code></strong> links one customer, one car and a date range, and works out the total price.</li>
+<li><strong><code>PaymentProcessor</code></strong> is an interface with credit card and PayPal versions.</li>
 </ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Search by type, price and dates</li>
-<li>Reserve and cancel without double booking</li>
-<li>Pay by card or PayPal</li>
+<h3 id="h-theheartofitdotwodaterangesoverlap-3">The heart of it: do two date ranges overlap?</h3><p>Two ranges clash when <strong>each starts before the other ends</strong>.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs">startDate.isBefore(reservation.getEndDate())
+    &amp;&amp; endDate.isAfter(reservation.getStartDate())</code></pre></div><p>Draw it on a line: if a booking runs 10th to 14th and you want 12th to 16th, your start (12th) is before their end (14th) and your end (16th) is after their start (10th), so they overlap. If you want the 14th to the 16th, your start is not <strong>before</strong> their end, so there is no clash and a same-day turnover is allowed.</p>
+<h3 id="h-checkandbookasonestep-4">Check and book as one step</h3><p><code>makeReservation</code> is <code>synchronized</code>. It checks availability and creates the reservation inside the same locked method, so two customers cannot both pass the check for the same car and dates. This is the lesson of the whole problem: <strong>the check and the booking must be one step.</strong></p>
+<h3 id="h-pricing-5">Pricing</h3><p><code>Reservation</code> multiplies the daily price by the number of days, counting both the first and last day. Note this counts the last day even though the availability check allows another customer to start on that day.</p>
+<h3 id="h-payment-6">Payment</h3><p>The payment processor is a <strong>Strategy</strong>. The system uses credit card by default, and <code>processPayment</code> takes a reservation's total. Changing to PayPal means a different object, not different code.</p>
+<h3 id="h-arealbugtofind-7">A real bug to find</h3><p>When a reservation is made, the code calls <code>car.setAvailable(false)</code>. But search only returns cars whose <code>isAvailable()</code> flag is true. So <strong>one booking in March makes the car vanish from all searches</strong>, even for April. Cancelling sets the flag back to true even if the car has other bookings.</p>
+<p>The date check already tells you whether a car is free, so the flag is not needed for bookings. Keep it only for things such as "in maintenance". That change is a good practice exercise.</p>
+<h3 id="h-otherthingstonotice-8">Other things to notice</h3><ul>
+<li>Payment is separate from reservation, so a reservation exists even if the payment fails.</li>
+<li>Money is a <code>double</code>. Use whole cents or <code>BigDecimal</code>.</li>
+<li>Search scans every reservation for every car.</li>
 </ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li><code>PaymentProcessor</code> hides the payment method.</li>
-<li>Making and cancelling reservations is synchronized.</li>
-<li>Availability should come from overlapping date ranges, not only a car's status.</li>
+<h3 id="h-commonmistakes-9">Common mistakes</h3><ul>
+<li>A single "available" flag for a car that has future bookings.</li>
+<li>Getting the edge days wrong.</li>
+<li>Checking availability in one call and booking in another.</li>
 </ul>
-<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Using a single available flag for the whole car.</li>
-<li>Keeping the reservation when payment fails.</li>
-<li>Getting the edge days wrong: decide whether a car returned on Friday can be rented on Friday.</li>
-</ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Several branches?</strong> Give each car a location and include it in the search.</p>
-<p><strong>Late returns?</strong> Compare the actual return time with the booked one, charge a late fee, and warn the next customer.</p>
-<p><strong>Seasonal pricing?</strong> Move price calculation into a pricing strategy.</p>
+<h3 id="h-extendingit-10">Extending it</h3><p><strong>Several branches.</strong> Give each car a location and filter on it.</p>
+<p><strong>Seasonal prices.</strong> Move the price calculation into a pricing strategy.</p>
+<p><strong>Late returns.</strong> Compare the actual return with the booking and add a fee.</p>
+<h3 id="h-interviewquestions-11">Interview questions</h3><p><strong>How do you detect overlap?</strong> Each starts before the other ends.</p>
+<p><strong>How would you search faster?</strong> Keep each car's reservations sorted by date, or in a per-car list, instead of scanning all of them.</p>
+<p><strong>How do you handle a car going into repair?</strong> Add a block of dates as a special reservation, or a maintenance status that search respects.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-theheartofitdotwodaterangesoverlap-3">The heart of it: do two date ranges overlap?</button><button class="d3" data-jump="h-checkandbookasonestep-4">Check and book as one step</button><button class="d3" data-jump="h-pricing-5">Pricing</button><button class="d3" data-jump="h-payment-6">Payment</button><button class="d3" data-jump="h-arealbugtofind-7">A real bug to find</button><button class="d3" data-jump="h-otherthingstonotice-8">Other things to notice</button><button class="d3" data-jump="h-commonmistakes-9">Common mistakes</button><button class="d3" data-jump="h-extendingit-10">Extending it</button><button class="d3" data-jump="h-interviewquestions-11">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-elevator-system.html"><small>← Previous</small>Elevator</a>
       <a class="card" href="p-online-auction-system.html"><small>Next →</small>Online Auction</a>

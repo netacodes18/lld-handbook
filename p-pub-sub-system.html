@@ -72,45 +72,49 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Publishers send messages to named topics and every subscriber of a topic receives them.</p>
-<p><strong>Think of it like:</strong> newspaper subscriptions: you choose sections, and new issues reach you.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Define message, topic and subscriber.</li>
-<li>A topic keeps its subscriber list.</li>
-<li>Publishing hands the message to each subscriber.</li>
-<li>Deliver in the background so publishers don't wait.</li>
-</ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> two subscribers join "sports" → a publisher posts a score → both receive it.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>PubSubService</code> creates topics and takes subscriptions and messages.</li>
-<li><code>Topic</code> keeps its subscriber list and sends messages to them.</li>
-<li><code>Message</code> is what is sent.</li>
-<li><code>Subscriber</code> is an interface. Anything with <code>onMessage</code> can listen, such as the news and alert subscribers.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>Publish/subscribe is the idea behind notifications, chat rooms and message queues. One side sends messages about a topic without knowing who is listening. The other side says which topics it cares about without knowing who sends. This problem is about keeping those two sides apart, and about doing the delivery without one slow listener holding everyone up.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>A central service where you can create <strong>topics</strong>, subscribe to them, unsubscribe, and publish messages. Everyone subscribed to a topic receives each message published to it.</p>
+<p>Think of a radio station. The station broadcasts on a frequency and cannot tell who is tuned in. Listeners can tune in or out whenever they like.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Must messages arrive in order?</li>
+<li>What if a subscriber is slow, or fails?</li>
+<li>Is delivery guaranteed, or best effort?</li>
+<li>What happens to messages when nobody is subscribed?</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>The sender must not know who is listening, and one slow listener must not delay the rest. So delivery runs on separate threads. That raises a new question about <strong>order</strong>: messages sent one after another can arrive out of order unless each subscriber has its own queue.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>Is delivery order important?</li>
-<li>Must messages survive a restart or a slow subscriber?</li>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p><strong><code>PubSubService</code></strong> keeps a registry of topics by name and offers <code>createTopic</code>, <code>subscribe</code>, <code>unsubscribe</code> and <code>publish</code>. There is one service, so it is a Singleton.</p>
+<p><strong><code>Topic</code></strong> holds its list of subscribers and sends each message to them.</p>
+<p><strong><code>Message</code></strong> carries a payload and the time it was created.</p>
+<p><strong><code>Subscriber</code></strong> is an interface with an <code>onMessage</code> method. The code includes a news subscriber and an alert subscriber as examples. Anything that implements the interface can listen.</p>
+<p>This is the <strong>Observer</strong> pattern, scaled up with named topics.</p>
+<h3 id="h-deliverywithoutwaiting-3">Delivery without waiting</h3><p>If publishing called each subscriber one after another on the caller's thread, one slow subscriber would delay the publisher and everyone behind it. Instead, the topic <strong>submits each delivery as a separate task</strong> to a thread pool, and <code>publish</code> returns immediately.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">for</span> (Subscriber subscriber : subscribers) {
+    deliveryExecutor.submit(() -&gt; {
+        <span class="hljs-keyword">try</span> { subscriber.onMessage(message); }
+        <span class="hljs-keyword">catch</span> (Exception e) { <span class="hljs-comment">/* report and carry on */</span> }
+    });
+}</code></pre></div><p>The <code>try</code>/<code>catch</code> is important: one subscriber's crash must not stop the others.</p>
+<h3 id="h-safelists-4">Safe lists</h3><p>Subscribers are kept in a <code>CopyOnWriteArraySet</code>. Each change makes a fresh copy of the list, so a thread that is in the middle of looping over subscribers is never disturbed by someone subscribing or leaving. It suits this case, where messages are sent far more often than people join.</p>
+<h3 id="h-whatyougiveup-5">What you give up</h3><ul>
+<li><strong>Order is not guaranteed.</strong> Two messages published one after another become two tasks that may run in either order, even for one subscriber. If order matters, give each subscriber its own queue and a single worker.</li>
+<li><strong>Delivery is best effort.</strong> If a subscriber is offline or throws, the message is lost for them.</li>
+<li><strong>No memory.</strong> A subscriber who joins later never sees earlier messages.</li>
+<li><strong>Publishing to an unknown topic</strong> throws an error rather than creating the topic.</li>
 </ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li>Create topics, subscribe, unsubscribe, publish</li>
-<li>Deliver to all current subscribers concurrently</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li><code>Subscriber</code> is a one-method interface.</li>
-<li>Topics hold subscribers in a copy-on-write set, so publishing is safe during changes.</li>
-<li>Delivery runs on an executor so publishers do not wait.</li>
-</ul>
+<h3 id="h-shuttingdown-6">Shutting down</h3><p><code>shutdown()</code> stops accepting new tasks and waits up to 60 seconds for running ones, then forces a stop. Without it the thread pool can keep the program alive.</p>
 <h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Changing the subscriber list while looping over it.</li>
-<li>Letting one subscriber's error stop delivery to the others.</li>
-<li>Never shutting down the worker threads.</li>
+<li>Looping over a plain list while others modify it.</li>
+<li>Letting one subscriber's exception stop delivery to the rest.</li>
+<li>Delivering on the publisher's thread.</li>
+<li>Never shutting down the pool.</li>
 </ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>A subscriber is offline?</strong> Store messages and remember the last one each subscriber confirmed, then resend from there.</p>
-<p><strong>Guarantee delivery?</strong> Require an acknowledgement and retry. This means a message may arrive twice, so subscribers should cope with repeats.</p>
-<p><strong>Filter messages?</strong> Let a subscriber register a condition that the topic checks before sending.</p>
+<h3 id="h-extendingit-8">Extending it</h3><p><strong>Replay for late joiners.</strong> Keep recent messages per topic and send them on subscribe.</p>
+<p><strong>Reliable delivery.</strong> Require an acknowledgement and retry. Subscribers must then cope with receiving the same message twice.</p>
+<p><strong>Filtering.</strong> Let a subscriber give a condition, and have the topic apply it before sending.</p>
+<h3 id="h-interviewquestions-9">Interview questions</h3><p><strong>Observer or publish/subscribe?</strong> In classic Observer the subject knows its observers directly. Here a central service and named topics sit between sender and listener, so they never meet.</p>
+<p><strong>How would you keep order per subscriber?</strong> One queue and one worker for each subscriber.</p>
+<p><strong>What if a subscriber is too slow?</strong> Bound its queue and either drop old messages or slow the publisher.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-deliverywithoutwaiting-3">Delivery without waiting</button><button class="d3" data-jump="h-safelists-4">Safe lists</button><button class="d3" data-jump="h-whatyougiveup-5">What you give up</button><button class="d3" data-jump="h-shuttingdown-6">Shutting down</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-extendingit-8">Extending it</button><button class="d3" data-jump="h-interviewquestions-9">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-tic-tac-toe.html"><small>← Previous</small>Tic Tac Toe Game</a>
       <a class="card" href="p-elevator-system.html"><small>Next →</small>Elevator</a>

@@ -73,6 +73,12 @@
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
     <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> when one object changes, everyone who asked to be told hears about it.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of <strong>subscribing to a YouTube channel</strong>. The creator uploads once and everyone who subscribed is notified. You can unsubscribe whenever you like.</p>
+<p>The subject keeps a list of listeners and tells them all.</p>
+<p><strong>Remember:</strong> one event, many listeners.</p>
+</blockquote>
 <h3 id="h-whatisit-0">What is it?</h3><p>A <strong>subject</strong> keeps a list of <strong>observers</strong>. When something happens, it calls each of them. Observers can join and leave at any time, and the subject knows nothing about what they do.</p>
 <p>Think of subscribing to a channel. The creator uploads once; every subscriber is notified.</p>
 <h3 id="h-theproblem-1">The problem</h3><p>When an order ships you want an email, an SMS and an analytics record. If the order class calls all three, it depends on all three, and each new reaction means editing it.</p>

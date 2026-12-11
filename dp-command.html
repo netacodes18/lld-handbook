@@ -73,6 +73,12 @@
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
     <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> turn a request into an object, so it can be stored, queued or undone.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of <strong>ordering food on a slip of paper</strong>. The slip can be queued, passed around, cancelled or kept as a record. The waiter does not need to cook it.</p>
+<p>A request becomes an object with an <code>execute</code> method.</p>
+<p><strong>Remember:</strong> turn an action into something you can store and undo.</p>
+</blockquote>
 <h3 id="h-whatisit-0">What is it?</h3><p>A Command wraps "do this to that" in an object with an <code>execute</code> method. Whoever triggers it does not need to know what it does.</p>
 <p>Think of an order slip in a restaurant. The waiter hands it to the kitchen. It can wait in line, be cancelled, or be kept as a record.</p>
 <h3 id="h-theproblem-1">The problem</h3><p>A text editor has buttons, menus and keyboard shortcuts doing the same things, and now it needs undo. Calling editor methods directly from each button leaves nowhere to remember what happened.</p>

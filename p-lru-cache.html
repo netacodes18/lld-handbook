@@ -72,44 +72,43 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>A fixed-size key-value store that evicts whatever was used least recently.</p>
-<p><strong>Think of it like:</strong> a small desk: the book you haven't touched longest goes back on the shelf.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>You need fast lookup, so use a map.</li>
-<li>You need usage order, so use a doubly linked list.</li>
-<li>On every use, move the item to the front.</li>
-<li>When full, drop the item at the back.</li>
-</ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> with room for 2 items, put A → put B → read A → put C → B is evicted, because A was used more recently.</p>
-<h3 id="h-themainclasses-2">The main classes</h3><ul>
-<li><code>LRUCache</code> offers <code>get</code> and <code>put</code> and has a fixed capacity.</li>
-<li><code>Node</code> holds one key and value, with links to the previous and next node.</li>
-<li><code>DoublyLinkedList</code> keeps nodes in order of use: newest at the front, oldest at the back.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A cache keeps recent answers close at hand so you do not repeat slow work. An LRU cache has limited room, so when it is full it throws away the item that has gone unused the longest. This problem is mainly about <strong>data structures</strong>: it asks you to make two operations fast at once.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>A fixed-size store with two main actions:</p>
+<ul>
+<li><code>get(key)</code> returns the value, or nothing, and counts as using the key.</li>
+<li><code>put(key, value)</code> stores or updates a value. If the store is full, the <strong>least recently used</strong> entry is removed first.</li>
 </ul>
-<h3 id="h-thetrickypart-3">The tricky part</h3><p>You need two things to be fast at once: <strong>finding</strong> a key and <strong>reordering</strong> by recent use. A hash map finds quickly but has no order. A linked list has order but finds slowly. Use both: the map points from a key straight to its node, and the list can move that node to the front in one step. It must be <em>doubly</em> linked so a node can be removed without searching for its neighbour.</p>
-<h3 id="h-askfirst-4">Ask first</h3><ul>
-<li>What should a miss return?</li>
-<li>Is it shared between threads?</li>
-<li>Do entries expire by time as well?</li>
+<p>Both must take constant time, no matter how many items are stored.</p>
+<p>Think of a small desk. You keep the papers you used most recently on top. When the desk is full and you need space, you throw away the paper at the bottom.</p>
+<h3 id="h-whyitishard-1">Why it is hard</h3><p>Two needs pull in different directions.</p>
+<ul>
+<li>To <strong>find</strong> a key quickly you want a hash map.</li>
+<li>To know which item is <strong>oldest</strong> you need an order, and every access must move an item to the "newest" end.</li>
 </ul>
-<h3 id="h-requirements-5">Requirements</h3><ul>
-<li><code>get</code> and <code>put</code> in constant time</li>
-<li>Evict the least recently used entry when full</li>
-</ul>
-<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
-<li>A hash map finds nodes and a doubly linked list keeps usage order.</li>
-<li><code>get</code>, <code>put</code> and <code>remove</code> are synchronized: simple and correct, but one lock for everything.</li>
-</ul>
+<p>A plain map has no order. A plain list has an order but finding a key means searching it. Neither alone gives constant time for both.</p>
+<h3 id="h-thesolutionuseboth-2">The solution: use both</h3><p><strong>A hash map</strong> takes a key straight to its node. <strong>A doubly linked list</strong> keeps the nodes in order, newest at the front and oldest at the back.</p>
+<div class="codeblock"><div class="codebar"><span>text</span><button class="copy">Copy</button></div><pre><code class="hljs">head &lt;-&gt; [newest] &lt;-&gt; ... &lt;-&gt; [oldest] &lt;-&gt; tail</code></pre></div><p>The map points into the list, so you can reach any node instantly and then move it in a few steps.</p>
+<h3 id="h-whydoublylinked-3">Why doubly linked</h3><p>To remove a node from the middle you must change its neighbours' links. With a doubly linked list the node knows both neighbours, so removal is two assignments. A singly linked list would force a search to find the previous node.</p>
+<h3 id="h-dummyheadandtail-4">Dummy head and tail</h3><p>The list has two fake nodes at each end. They never hold data, but they mean every real node always has a neighbour on both sides. Without them, adding or removing at the ends needs special cases for "is this the first node?", which are a common source of bugs.</p>
+<h3 id="h-followingtheoperations-5">Following the operations</h3><p><strong><code>get</code>:</strong> look up the node in the map. If missing, return nothing. Otherwise move it to the front and return its value.</p>
+<p><strong><code>put</code> for an existing key:</strong> update the value and move the node to the front.</p>
+<p><strong><code>put</code> for a new key:</strong> if the cache is full, remove the last real node from the list and its key from the map. Then add the new node at the front and register it in the map.</p>
+<p>Notice the order on eviction: you need to delete from <strong>both</strong> structures. Forgetting the map entry leaves a ghost key pointing at a dead node.</p>
+<h3 id="h-threadsafety-6">Thread safety</h3><p>Every public method is <code>synchronized</code>. Even <code>get</code> changes the order, so it cannot be treated as a read-only action. One lock around the whole cache is simple and correct, though only one thread works at a time. For heavy use, split the cache into several smaller ones by key.</p>
 <h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
-<li>Not moving a node to the front on <code>get</code>. Reading counts as using.</li>
-<li>Removing the oldest node from the list but leaving its key in the map.</li>
-<li>Forgetting that updating an existing key must not evict anything.</li>
+<li>Forgetting that reading counts as use.</li>
+<li>Evicting from the list and leaving the key in the map.</li>
+<li>Treating an update to an existing key as a new entry and evicting something unnecessarily.</li>
+<li>Not using dummy nodes and then breaking on one-item caches.</li>
 </ul>
-<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Make it thread safe?</strong> Even <code>get</code> changes the order, so a simple read/write lock does not help much. One lock around both operations is correct; splitting the cache into several smaller ones reduces waiting.</p>
-<p><strong>Add expiry times?</strong> Store an expiry on each node and treat an expired node as missing.</p>
-<p><strong>LFU instead?</strong> Track how often each key is used, and keep a list of keys for every count so the least used is found quickly.</p>
+<h3 id="h-extendingit-8">Extending it</h3><p><strong>Expiry times.</strong> Store an expiry on each node and treat an expired one as missing.</p>
+<p><strong>LFU instead.</strong> Evict the least <strong>frequently</strong> used by tracking counts.</p>
+<p><strong>Generic types.</strong> The class already uses <code>K</code> and <code>V</code>, so it works for any key and value.</p>
+<h3 id="h-interviewquestions-9">Interview questions</h3><p><strong>What are the time complexities?</strong> Constant for <code>get</code> and <code>put</code>.</p>
+<p><strong>Why not use Java's <code>LinkedHashMap</code>?</strong> It can do this with <code>removeEldestEntry</code> and access order, and you should say so. Interviewers ask for it by hand to test your understanding.</p>
+<p><strong>What if capacity is 1?</strong> The dummy nodes keep the code working without special cases.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-whyitishard-1">Why it is hard</button><button class="d3" data-jump="h-thesolutionuseboth-2">The solution: use both</button><button class="d3" data-jump="h-whydoublylinked-3">Why doubly linked</button><button class="d3" data-jump="h-dummyheadandtail-4">Dummy head and tail</button><button class="d3" data-jump="h-followingtheoperations-5">Following the operations</button><button class="d3" data-jump="h-threadsafety-6">Thread safety</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-extendingit-8">Extending it</button><button class="d3" data-jump="h-interviewquestions-9">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-linkedin.html"><small>← Previous</small>LinkedIn</a>
       <a class="card" href="p-tic-tac-toe.html"><small>Next →</small>Tic Tac Toe Game</a>
