@@ -81,26 +81,37 @@
 <li>Work out which notes to hand out.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> insert card → enter PIN → choose withdraw 170 → balance checked → 100 + 50 + 20 dispensed → card ejected.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>ATMSystem</code> is the machine and holds its current state.</li>
+<li><code>ATMState</code> classes: idle, has card, authenticated.</li>
+<li><code>Card</code> and <code>Account</code> are the customer's details. <code>BankService</code> checks the PIN and changes balances.</li>
+<li><code>CashDispenser</code> hands out notes using a chain of <code>NoteDispenser</code> objects for 100, 50 and 20.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>To pay out 270, the 100 dispenser gives two notes and passes 70 on. The 50 dispenser gives one and passes 20. The 20 dispenser finishes. Each link only knows its own note and the next link. This is Chain of Responsibility. Always <strong>check the amount can be made before taking money</strong> from the account.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Which note denominations, and what if they run low?</li>
 <li>Is the bank a remote service that can fail?</li>
 <li>How many wrong PINs are allowed?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Insert card, enter PIN, choose an operation, eject</li>
 <li>Withdraw, deposit and check balance</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>State classes (idle, has card, authenticated) guard each action.</li>
 <li>Note dispensing is a Chain of Responsibility from 100s to 50s to 20s.</li>
 <li><code>BankService</code> hides account handling, and account updates are synchronized.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>The bank debits but dispensing fails. How do you recover?</li>
-<li>Does taking the largest note first always find a valid combination?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Debiting the account and then failing to give cash.</li>
+<li>Letting the ATM itself store balances. The bank is the source of truth.</li>
+<li>Allowing unlimited PIN attempts.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>What if the cash jams after debiting?</strong> Record the transaction as pending and reverse it if the dispenser reports failure.</p>
+<p><strong>Two people withdrawing from a joint account?</strong> The balance check and the debit must be one locked step in the bank.</p>
+<p><strong>Add a new note, such as 200?</strong> Add one dispenser and place it in the chain. Note that taking the largest note first can fail for some amounts, so a check that tries alternatives is safer.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-task-management-system.html"><small>← Previous</small>Task Management</a>
       <a class="card" href="p-linkedin.html"><small>Next →</small>LinkedIn</a>

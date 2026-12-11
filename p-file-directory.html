@@ -81,26 +81,36 @@
 <li>Search by walking the tree.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> make <code>/docs</code> → add <code>a.txt</code> → search for <code>.txt</code> files → it is found.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>AbstractNode</code> is anything with a name. <code>FileNode</code> holds content; <code>DirectoryNode</code> holds other nodes.</li>
+<li><code>FileSystem</code> creates folders and files from paths.</li>
+<li>Filters by name and size can be chained for searching.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Folders contain files <strong>and</strong> folders. Because both are nodes, one method can walk the whole tree: handle this node, then repeat for each child. This is the Composite pattern.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Which search conditions?</li>
 <li>Are permissions or links needed?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Create directories and files</li>
 <li>Read and append content</li>
 <li>Search by name and size</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Composite: files and directories share <code>AbstractNode</code>.</li>
 <li>Filters are chained so conditions combine.</li>
 <li>Search itself is a strategy.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Add move and delete, and stop a folder moving into itself.</li>
-<li>Support OR as well as AND.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Separate lists and separate code for files and folders.</li>
+<li>Allowing two children with the same name.</li>
+<li>Letting a folder be moved inside itself.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Folder size?</strong> Add up the children's sizes; cache it if asked often.</p>
+<p><strong>Permissions?</strong> Store them per node and inherit from the parent.</p>
+<p><strong>Shortcuts (links)?</strong> A node type that points to another, with care to avoid loops while searching.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-food-delivery-service.html"><small>← Previous</small>Online Food Delivery</a>
       <a class="card" href="p-voting-system.html"><small>Next →</small>Voting</a>

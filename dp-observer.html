@@ -72,27 +72,42 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> subscribe once, and get told whenever something happens.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A YouTube channel: subscribers are notified of each new video.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>The publisher should not need to know every class that cares.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Listeners register themselves.</li>
-<li>The publisher keeps a list.</li>
-<li>On a change it calls each one.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Subscriber</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">onVideo</span><span class="hljs-params">(String title)</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Channel</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> java.util.<span class="hljs-type">List</span>&lt;Subscriber&gt; <span class="hljs-variable">subs</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.ArrayList&lt;&gt;();
-    <span class="hljs-type">void</span> <span class="hljs-title function_">subscribe</span><span class="hljs-params">(Subscriber s)</span> { subs.add(s); }
-    <span class="hljs-type">void</span> <span class="hljs-title function_">upload</span><span class="hljs-params">(String title)</span> { subs.forEach(s -&gt; s.onVideo(title)); }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> when one object changes, everyone who asked to be told hears about it.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>A <strong>subject</strong> keeps a list of <strong>observers</strong>. When something happens, it calls each of them. Observers can join and leave at any time, and the subject knows nothing about what they do.</p>
+<p>Think of subscribing to a channel. The creator uploads once; every subscriber is notified.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>When an order ships you want an email, an SMS and an analytics record. If the order class calls all three, it depends on all three, and each new reaction means editing it.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">OrderListener</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">onShipped</span><span class="hljs-params">(String orderId)</span>; }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Order</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;OrderListener&gt; <span class="hljs-variable">listeners</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String id;
+
+    Order(String id) { <span class="hljs-built_in">this</span>.id = id; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">subscribe</span><span class="hljs-params">(OrderListener l)</span> { listeners.add(l); }
+    <span class="hljs-type">void</span> <span class="hljs-title function_">unsubscribe</span><span class="hljs-params">(OrderListener l)</span> { listeners.remove(l); }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">ship</span><span class="hljs-params">()</span> {
+        listeners.forEach(l -&gt; l.onShipped(id));
+    }
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Channel</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Channel</span>();
-c.subscribe(t -&gt; System.out.println(<span class="hljs-string">"New: "</span> + t));
-c.upload(<span class="hljs-string">"Patterns 101"</span>);</code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>One change must update several things.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>Remove listeners you no longer need, or they stay in memory.</p>
+
+<span class="hljs-type">Order</span> <span class="hljs-variable">order</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Order</span>(<span class="hljs-string">"A1"</span>);
+order.subscribe(id -&gt; System.out.println(<span class="hljs-string">"Email for "</span> + id));
+order.subscribe(id -&gt; System.out.println(<span class="hljs-string">"SMS for "</span> + id));
+order.ship();</code></pre></div><p><code>Order</code> is finished. New reactions are new listeners.</p>
+<h3 id="h-pushorpull-3">Push or pull</h3><p><strong>Push</strong> sends the details with the event. <strong>Pull</strong> sends only a signal, and the observer asks for what it needs. Push is simple; pull suits observers that want different things.</p>
+<h3 id="h-thingsthatbite-4">Things that bite</h3><ul>
+<li>A listener that is never removed keeps its object alive: a memory leak.</li>
+<li>One listener throwing an exception can stop the rest.</li>
+<li>A slow listener delays everyone, unless you notify on other threads.</li>
+<li>Do not rely on the order of notification.</li>
+</ul>
+<h3 id="h-useitwhen-5">Use it when</h3><p>One event has several independent reactions, or you do not know in advance who will care.</p>
+<h3 id="h-whereyoullseeit-6">Where you'll see it</h3><p>Button click handlers, live scores, and most problems on this site that send notifications.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>Observer or publish/subscribe?</strong> In publish/subscribe a broker sits in the middle, so sender and receiver never meet.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-pushorpull-3">Push or pull</button><button class="d3" data-jump="h-thingsthatbite-4">Things that bite</button><button class="d3" data-jump="h-useitwhen-5">Use it when</button><button class="d3" data-jump="h-whereyoullseeit-6">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-iterator.html"><small>← Previous</small>Iterator</a>
       <a class="card" href="dp-strategy.html"><small>Next →</small>Strategy</a>

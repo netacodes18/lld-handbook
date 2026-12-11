@@ -81,27 +81,38 @@
 <li>Simplify so fewer payments are needed.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> Asha pays 300 for three → Ben and Cara each owe Asha 100.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>User</code> and <code>Group</code> are the people. Each user has a <code>BalanceSheet</code>.</li>
+<li><code>Expense</code> says who paid, how much and who shares it.</li>
+<li><code>SplitStrategy</code> divides it equally, by exact amounts or by percentage.</li>
+<li><code>Transaction</code> is a suggested payment when settling up.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Simplifying debts. Work out each person's <strong>net</strong> balance: what they are owed minus what they owe. Then repeatedly make the biggest debtor pay the biggest creditor. If A owes B 100 and B owes C 100, A just pays C.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Which split types?</li>
 <li>Should debts be simplified automatically?</li>
 <li>One currency?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Users and groups</li>
 <li>Equal, exact and percentage splits</li>
 <li>Balances and simplified settlements</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Each split type is a <code>SplitStrategy</code>.</li>
 <li>Balance adjustments are synchronized.</li>
 <li>Simplification nets each member's balance, then matches debtors with creditors.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>The code uses <code>double</code> for balances. What goes wrong, and what instead?</li>
-<li>Edit or delete an old expense.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Not checking that exact amounts add up to the total, or percentages to 100.</li>
+<li>Rounding: 100 split three ways leaves one cent over. Give it to someone.</li>
+<li>Updating only one person's side of a balance.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Edit or delete an expense?</strong> Reverse its effect on balances, then apply the new one.</p>
+<p><strong>Several currencies?</strong> Keep balances per currency, or convert at the rate on the expense date.</p>
+<p><strong>Fewest possible payments?</strong> The biggest-first method is good but not always the minimum. Finding the true minimum is much harder.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-cricinfo.html"><small>← Previous</small>CricInfo</a>
       <a class="card" href="p-chess-game.html"><small>Next →</small>Chess Game</a>

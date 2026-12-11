@@ -72,31 +72,42 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> turn an action into an object you can save, queue or undo.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A waiter's order slip. It can wait in a queue or be cancelled.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>You want undo, but actions are just method calls that vanish.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Each command has <code>run</code> and <code>undo</code>.</li>
-<li>Store executed commands in a stack.</li>
-<li>Undo by popping the last one.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Light</span> { <span class="hljs-type">boolean</span> on; }
-<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Command</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">run</span><span class="hljs-params">()</span>; <span class="hljs-type">void</span> <span class="hljs-title function_">undo</span><span class="hljs-params">()</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">TurnOn</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Command</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Light light;
-    TurnOn(Light light) { <span class="hljs-built_in">this</span>.light = light; }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">run</span><span class="hljs-params">()</span> { light.on = <span class="hljs-literal">true</span>; }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">undo</span><span class="hljs-params">()</span> { light.on = <span class="hljs-literal">false</span>; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> turn a request into an object, so it can be stored, queued or undone.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>A Command wraps "do this to that" in an object with an <code>execute</code> method. Whoever triggers it does not need to know what it does.</p>
+<p>Think of an order slip in a restaurant. The waiter hands it to the kitchen. It can wait in line, be cancelled, or be kept as a record.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>A text editor has buttons, menus and keyboard shortcuts doing the same things, and now it needs undo. Calling editor methods directly from each button leaves nowhere to remember what happened.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Command</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">execute</span><span class="hljs-params">()</span>; <span class="hljs-type">void</span> <span class="hljs-title function_">undo</span><span class="hljs-params">()</span>; }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">AddText</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Command</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> StringBuilder doc;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String text;
+
+    AddText(StringBuilder doc, String text) { <span class="hljs-built_in">this</span>.doc = doc; <span class="hljs-built_in">this</span>.text = text; }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">execute</span><span class="hljs-params">()</span> { doc.append(text); }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">undo</span><span class="hljs-params">()</span> { doc.setLength(doc.length() - text.length()); }
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Light</span> <span class="hljs-variable">lamp</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Light</span>();
-<span class="hljs-type">Command</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TurnOn</span>(lamp);
-c.run();
-c.undo();
-System.out.println(lamp.on); <span class="hljs-comment">// false</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>You need undo, job queues or history.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>One class per tiny action adds up.</p>
+
+<span class="hljs-type">Deque</span>&lt;Command&gt; <span class="hljs-variable">history</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();
+<span class="hljs-type">StringBuilder</span> <span class="hljs-variable">doc</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>();
+
+<span class="hljs-type">Command</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AddText</span>(doc, <span class="hljs-string">"hello"</span>);
+c.execute();
+history.push(c);
+
+history.pop().undo();    <span class="hljs-comment">// doc is empty again</span></code></pre></div><h3 id="h-theparts-3">The parts</h3><p>The <strong>invoker</strong> (a button) triggers a command. The <strong>command</strong> knows what to call. The <strong>receiver</strong> (the document) does the work.</p>
+<h3 id="h-whatitunlocks-4">What it unlocks</h3><ul>
+<li><strong>Undo and redo</strong> with two stacks.</li>
+<li><strong>Queues</strong>: run commands later, or on another thread.</li>
+<li><strong>Logs</strong>: replay them after a crash.</li>
+<li><strong>Macros</strong>: a command made of commands.</li>
+</ul>
+<h3 id="h-thehardpart-5">The hard part</h3><p>Undo needs enough information to restore the past. Deleting text must save what was deleted. Some actions, such as sending an email, cannot be undone at all.</p>
+<h3 id="h-useitwhen-6">Use it when</h3><p>You need history, scheduling, or the same action from several places. For a simple one-off call it is unnecessary.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>Command or Strategy?</strong> A command represents a request to do something; a strategy is a way of doing it.</p>
+<p><strong>Where is it on this site?</strong> The restaurant, music player and stock brokerage problems.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-theparts-3">The parts</button><button class="d3" data-jump="h-whatitunlocks-4">What it unlocks</button><button class="d3" data-jump="h-thehardpart-5">The hard part</button><button class="d3" data-jump="h-useitwhen-6">Use it when</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-strategy.html"><small>← Previous</small>Strategy</a>
       <a class="card" href="dp-state.html"><small>Next →</small>State</a>

@@ -81,25 +81,36 @@
 <li>Close automatically and name the winner.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> item listed at 100 → Ben bids 120 → Cara bids 150, Ben is told → time ends → Cara wins.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>AuctionService</code> creates auctions and takes bids.</li>
+<li><code>Auction</code> holds the item, its end time, its status and the bids.</li>
+<li><code>Bid</code> records who offered how much, and can be compared with other bids.</li>
+<li><code>User</code> is told when they have been outbid or the auction ends.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Two people bid at almost the same moment. Each sees the highest bid as 100 and offers 110. Only one should win. "Read the highest bid, compare, then save" must be locked per auction.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Is there a reserve price or minimum increment?</li>
 <li>Are late bids allowed to extend the auction?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Create timed auctions and place bids</li>
 <li>Notify bidders when outbid and at close</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li><code>placeBid</code> and <code>endAuction</code> are synchronized on the auction, so a bid cannot slip in after closing.</li>
 <li>A scheduler ends auctions.</li>
 <li>Users observe the auctions they bid on.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Add automatic bidding up to a maximum.</li>
-<li>What if the server restarts before an auction closes?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Accepting bids after the end time because the timer has not fired yet. Check the time on every bid.</li>
+<li>Locking the whole service, so unrelated auctions wait for each other.</li>
+<li>Not deciding what happens with equal bids.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Last-second bidding?</strong> Extend the end time by a few minutes when a bid arrives near the end.</p>
+<p><strong>Automatic bidding?</strong> Store each user's maximum and raise their bid just enough when someone else bids.</p>
+<p><strong>Reserve price?</strong> Declare no winner if the highest bid is below it.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-car-rental-system.html"><small>← Previous</small>Car Rental</a>
       <a class="card" href="p-hotel-management-system.html"><small>Next →</small>Hotel Management</a>

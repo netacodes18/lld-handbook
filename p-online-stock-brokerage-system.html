@@ -81,26 +81,38 @@
 <li>Update both accounts.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> sell order at 100 waits → buy order at 100 arrives → they match → money and shares swap.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>User</code> has an <code>Account</code> with cash and shares.</li>
+<li><code>Order</code> is buy or sell, market or limit, with states open, filled and cancelled.</li>
+<li><code>OrderBuilder</code> creates orders clearly. Commands submit them.</li>
+<li><code>StockExchange</code> matches buyers with sellers.</li>
+<li><code>Stock</code> tells watchers when its price changes.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A <strong>market</strong> order trades at the current price. A <strong>limit</strong> order waits until the price is good enough: at or below the limit to buy, at or above to sell. Money and shares must move together or not at all.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Market and limit orders only?</li>
 <li>Are partial fills allowed?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Accounts with cash and holdings</li>
 <li>Place, match and cancel orders</li>
 <li>Notify price and order changes</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>A builder constructs orders and commands submit them.</li>
 <li>Execution rules per order type are strategies.</li>
 <li>Order states control cancellation; account changes are synchronized.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Use priority queues for price-time matching.</li>
-<li>Funds can be spent twice while an order is open. Reserve them.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Letting someone spend the same cash on two open orders.</li>
+<li>Cancelling an order that is already filled.</li>
+<li>Using floating point for prices.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Partial fills?</strong> Track the filled quantity and keep the rest open.</p>
+<p><strong>Match fairly?</strong> Best price first, then earliest order, using priority queues.</p>
+<p><strong>Audit trail?</strong> Record every order event and never edit past records.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-online-shopping-service.html"><small>← Previous</small>Online Shopping</a>
       <a class="card" href="p-music-streaming-service.html"><small>Next →</small>Music Streaming</a>

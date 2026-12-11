@@ -72,19 +72,45 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> both are "has a". The difference is how long the part lives.</p>
-<h3 id="h-sidebyside-0">Side by side</h3><div class="tablewrap"><table><thead><tr><th></th><th>Aggregation</th><th>Composition</th></tr></thead><tbody><tr><td>Part survives the whole</td><td>Yes</td><td>No</td></tr><tr><td>Who creates the part</td><td>Usually outside</td><td>Usually the whole</td></tr><tr><td>Example</td><td>Playlist and songs</td><td>House and rooms</td></tr></tbody></table></div><h3 id="h-example-1">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Engine</span> {}
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Driver</span> {}
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Car</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Engine</span> <span class="hljs-variable">engine</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Engine</span>(); <span class="hljs-comment">// composition</span>
-    <span class="hljs-keyword">private</span> Driver driver;                      <span class="hljs-comment">// aggregation</span>
-    <span class="hljs-type">void</span> <span class="hljs-title function_">seat</span><span class="hljs-params">(Driver d)</span> { driver = d; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> both mean "has a"; the difference is whether the part can live without the whole.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of a <strong>backpack</strong>. The books you put in it survive if the bag is thrown away: <strong>aggregation</strong>.</p>
+<p>The pockets stitched into the bag do not. Throw the bag away and the pockets go with it: <strong>composition</strong>.</p>
+<p><strong>Remember:</strong> ask whether the part survives without the whole.</p>
+</blockquote>
+<h3 id="h-thequestiontoask-0">The question to ask</h3><p><strong>If the whole is destroyed, does the part still make sense?</strong> If yes, it is aggregation. If no, it is composition.</p>
+<p>A university has professors and departments. Close the university and the professors still exist, so that is aggregation. The "Department of Physics at this university" does not exist without it, so that is composition.</p>
+<h3 id="h-sidebyside-1">Side by side</h3><div class="tablewrap"><table><thead><tr><th></th><th>Aggregation</th><th>Composition</th></tr></thead><tbody><tr><td>Ownership</td><td>loose</td><td>exclusive</td></tr><tr><td>Part's lifetime</td><td>independent</td><td>tied to the whole</td></tr><tr><td>Who creates the part</td><td>usually outside</td><td>usually the whole</td></tr><tr><td>Can the part be shared</td><td>yes</td><td>no</td></tr><tr><td>UML</td><td>hollow diamond</td><td>filled diamond</td></tr><tr><td>Example</td><td>team and players</td><td>order and order lines</td></tr></tbody></table></div><h3 id="h-incode-2">In code</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Playlist</span> {                       <span class="hljs-comment">// aggregation</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;Song&gt; <span class="hljs-variable">songs</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+    <span class="hljs-type">void</span> <span class="hljs-title function_">add</span><span class="hljs-params">(Song existing)</span> { songs.add(existing); }
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Driver</span> <span class="hljs-variable">d</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Driver</span>();
-<span class="hljs-keyword">new</span> <span class="hljs-title class_">Car</span>().seat(d);</code></pre></div><h3 id="h-checkyourself-2">Check yourself</h3><p>When you delete the owner, what should happen to the part?</p>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Book</span> {                           <span class="hljs-comment">// composition</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;Page&gt; <span class="hljs-variable">pages</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+    <span class="hljs-type">void</span> <span class="hljs-title function_">write</span><span class="hljs-params">(String text)</span> { pages.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Page</span>(text)); }
+}</code></pre></div><p>The code looks similar. What differs is where the object comes from and who else may hold it.</p>
+<h3 id="h-itdependsonthesystem-3">It depends on the system</h3><p>A car and its engine can be composition in a driving game, where an engine is never separate. In a repair workshop, engines are removed, stocked and fitted to other cars, so it is aggregation. There is no universal answer, which is why interviewers care about your <strong>reason</strong> more than your label.</p>
+<h3 id="h-whyitmatters-4">Why it matters</h3><p>The choice decides deletion rules, who validates changes, and whether sharing is safe. A wrong choice shows up later as data that vanishes unexpectedly, or as orphaned records nobody cleans up.</p>
+<h3 id="h-explainedfromzero-5">Explained from zero</h3><p>Take a phone. The <strong>SIM card</strong> can be removed and put into another phone: aggregation. The <strong>screen's pixels</strong> mean nothing without that screen: composition.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Phone</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Screen</span> <span class="hljs-variable">screen</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Screen</span>();  <span class="hljs-comment">// composition: made inside</span>
+    <span class="hljs-keyword">private</span> Sim sim;                             <span class="hljs-comment">// aggregation: comes from outside</span>
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">insert</span><span class="hljs-params">(Sim s)</span> { sim = s; }
+
+    <span class="hljs-type">Sim</span> <span class="hljs-title function_">eject</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">Sim</span> <span class="hljs-variable">old</span> <span class="hljs-operator">=</span> sim;
+        sim = <span class="hljs-literal">null</span>;
+        <span class="hljs-keyword">return</span> old;          <span class="hljs-comment">// the SIM lives on</span>
+    }
+}</code></pre></div><p>Notice the two clues: the screen is created inside and never handed out, while the SIM arrives from outside and can leave.</p>
+<h3 id="h-tryityourself-6">Try it yourself</h3><p>Label each as aggregation or composition, and say why: a train and its passengers, a bill and its line items, a wallet and the cards in it.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>Classify: hotel and rooms, hotel and guests.</strong> Rooms are composition; guests are aggregation, or simply association.</p>
+<p><strong>Does garbage collection make them the same in Java?</strong> An object is collected when nothing references it. If a composed part never leaves its owner, it is collected with it. The difference is in your discipline about references.</p>
+<p><strong>Is aggregation worth drawing?</strong> Many people just use association. Draw composition when ownership matters.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-sidebyside-0">Side by side</button><button class="d3" data-jump="h-example-1">Example</button><button class="d3" data-jump="h-checkyourself-2">Check yourself</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thequestiontoask-0">The question to ask</button><button class="d3" data-jump="h-sidebyside-1">Side by side</button><button class="d3" data-jump="h-incode-2">In code</button><button class="d3" data-jump="h-itdependsonthesystem-3">It depends on the system</button><button class="d3" data-jump="h-whyitmatters-4">Why it matters</button><button class="d3" data-jump="h-explainedfromzero-5">Explained from zero</button><button class="d3" data-jump="h-tryityourself-6">Try it yourself</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="oop-composition.html"><small>← Previous</small>Composition</a>
       <span></span>

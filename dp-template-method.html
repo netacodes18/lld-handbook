@@ -72,24 +72,37 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> the parent fixes the steps, children fill in the details.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A recipe for hot drinks: boil water, add the ingredient, pour.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>Two classes share almost the same code with one line different.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>The parent has a method listing the steps.</li>
-<li>Varying steps are abstract.</li>
-<li>Subclasses implement only those.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Drink</span> {
-    <span class="hljs-keyword">final</span> <span class="hljs-type">void</span> <span class="hljs-title function_">make</span><span class="hljs-params">()</span> { System.out.println(<span class="hljs-string">"Boil water"</span>); add(); System.out.println(<span class="hljs-string">"Pour"</span>); }
-    <span class="hljs-keyword">abstract</span> <span class="hljs-type">void</span> <span class="hljs-title function_">add</span><span class="hljs-params">()</span>;
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> the parent class fixes the order of steps, and children fill in particular ones.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>A method in a base class calls a series of steps. Some are written there; others are abstract and supplied by subclasses. The overall recipe cannot be rearranged.</p>
+<p>Think of making tea and coffee. Boil water, add the main ingredient, pour, add extras. The order is the same; two of the steps differ.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>Two report generators both open a file, load data, format it and save. The code is copied, and a fix to one is forgotten in the other.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Report</span> {
+    <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-title function_">create</span><span class="hljs-params">()</span> {                 <span class="hljs-comment">// the template method</span>
+        <span class="hljs-type">String</span> <span class="hljs-variable">data</span> <span class="hljs-operator">=</span> load();
+        <span class="hljs-keyword">return</span> header() + format(data);
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-title function_">load</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"sales"</span>; }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">header</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"Report\n"</span>; }  <span class="hljs-comment">// optional hook</span>
+    <span class="hljs-keyword">abstract</span> <span class="hljs-type">String</span> <span class="hljs-title function_">format</span><span class="hljs-params">(String data)</span>;    <span class="hljs-comment">// required step</span>
 }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Tea</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Drink</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">add</span><span class="hljs-params">()</span> { System.out.println(<span class="hljs-string">"Add tea leaves"</span>); } }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-keyword">new</span> <span class="hljs-title class_">Tea</span>().make();</code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>The workflow is fixed but some steps differ.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>Children are tied to the parent. Strategy is more flexible.</p>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CsvReport</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Report</span> {
+    <span class="hljs-type">String</span> <span class="hljs-title function_">format</span><span class="hljs-params">(String data)</span> { <span class="hljs-keyword">return</span> data + <span class="hljs-string">",100"</span>; }
+}</code></pre></div><p><code>final</code> stops a subclass from changing the order.</p>
+<h3 id="h-kindsofstep-3">Kinds of step</h3><ul>
+<li><strong>Fixed</strong> steps are the same for everyone.</li>
+<li><strong>Abstract</strong> steps must be provided.</li>
+<li><strong>Hooks</strong> have a default that may be overridden.</li>
+</ul>
+<h3 id="h-theprinciplebehindit-4">The principle behind it</h3><p>It is sometimes summed up as "don't call us, we'll call you". The parent runs the show and calls into the child at the right moments. Frameworks work this way.</p>
+<h3 id="h-useitwhen-5">Use it when</h3><p>Several classes follow the same procedure with small differences.</p>
+<h3 id="h-tradeoffs-6">Trade-offs</h3><p>It relies on inheritance, so a child can only vary what the parent allows, and many hooks make the flow hard to trace. If whole algorithms differ, Strategy is more flexible.</p>
+<h3 id="h-whereyoullseeit-7">Where you'll see it</h3><p>Test frameworks (set up, test, tear down) and the coffee preparation in the coffee machine problem.</p>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>Template Method or Strategy?</strong> Inheritance changing some steps, versus composition changing the whole algorithm.</p>
+<p><strong>Why keep the template <code>final</code>?</strong> To guarantee the sequence.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-kindsofstep-3">Kinds of step</button><button class="d3" data-jump="h-theprinciplebehindit-4">The principle behind it</button><button class="d3" data-jump="h-useitwhen-5">Use it when</button><button class="d3" data-jump="h-tradeoffs-6">Trade-offs</button><button class="d3" data-jump="h-whereyoullseeit-7">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-state.html"><small>← Previous</small>State</a>
       <a class="card" href="dp-visitor.html"><small>Next →</small>Visitor</a>

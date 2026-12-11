@@ -81,25 +81,36 @@
 <li>Pay, then confirm; cancelling frees the seat.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> search → choose seat 12A → seat reserved → payment → booking confirmed.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Flight</code> has a route, times, status and seats. <code>Aircraft</code> is the plane flying it.</li>
+<li><code>Seat</code> has a class and a status.</li>
+<li><code>Passenger</code> and <code>Booking</code> record who sits where.</li>
+<li><code>FlightSearch</code> finds flights. <code>BookingManager</code> creates and cancels bookings. <code>PaymentProcessor</code> takes money.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A <strong>flight</strong> is one trip on one date; an aircraft is reused for many flights. So seat status belongs to the flight, not to the aircraft. Reserving a seat must be locked so two passengers cannot get it.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>One-way only, or connections too?</li>
 <li>Is a seat held while paying?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Search by origin, destination and date</li>
 <li>Reserve seats, pay, cancel</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Search, booking and payment are separate components.</li>
 <li>Seat reservation on a flight is synchronized.</li>
 <li>Seat, booking and payment statuses are explicit enums.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Expire unpaid holds.</li>
-<li>Crew and baggage are not modelled. Where would they attach?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Marking a seat booked before payment and never releasing it if payment fails.</li>
+<li>Mixing search, booking and payment in one class.</li>
+<li>Not releasing seats on cancellation.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Connecting flights?</strong> Treat airports as points and flights as links, and search for paths with a sensible gap between flights.</p>
+<p><strong>Hold a seat while paying?</strong> Give the reservation an expiry time after which the seat is free again.</p>
+<p><strong>Flight cancelled?</strong> Notify all booked passengers and refund or rebook them.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-digital-wallet-service.html"><small>← Previous</small>Digital Wallet</a>
       <a class="card" href="p-library-management-system.html"><small>Next →</small>Library Management</a>

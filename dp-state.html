@@ -72,30 +72,37 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> an object behaves differently depending on its current mode.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>Pressing the same button on a phone does different things when locked.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>Every method starts with <code>if (status == ...)</code>.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Write one class per state.</li>
-<li>The object holds the current state.</li>
-<li>Each state decides what happens and what comes next.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">State</span> { <span class="hljs-type">State</span> <span class="hljs-title function_">push</span><span class="hljs-params">()</span>; <span class="hljs-type">String</span> <span class="hljs-title function_">name</span><span class="hljs-params">()</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Locked</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">State</span> {
-    <span class="hljs-keyword">public</span> <span class="hljs-type">State</span> <span class="hljs-title function_">push</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Open</span>(); }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">name</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"locked"</span>; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> an object behaves differently depending on its current stage, with one class per stage.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>Each stage becomes a class. The main object holds the current one and passes actions to it. Moving to another stage means swapping that object.</p>
+<p>Think of a phone. The side button does one thing when the phone is locked, another during a call, and another while playing music.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>A document is a draft, in review or published. Every method begins with a <code>switch</code> on the status. Adding "rejected" means finding and editing every one of them.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">State</span> { <span class="hljs-type">State</span> <span class="hljs-title function_">publish</span><span class="hljs-params">(<span class="hljs-type">boolean</span> isAdmin)</span>; }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Draft</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">State</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">State</span> <span class="hljs-title function_">publish</span><span class="hljs-params">(<span class="hljs-type">boolean</span> isAdmin)</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Review</span>(); }
 }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Open</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">State</span> {
-    <span class="hljs-keyword">public</span> <span class="hljs-type">State</span> <span class="hljs-title function_">push</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Locked</span>(); }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">name</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"open"</span>; }
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Review</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">State</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">State</span> <span class="hljs-title function_">publish</span><span class="hljs-params">(<span class="hljs-type">boolean</span> isAdmin)</span> {
+        <span class="hljs-keyword">return</span> isAdmin ? <span class="hljs-keyword">new</span> <span class="hljs-title class_">Published</span>() : <span class="hljs-built_in">this</span>;
+    }
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">State</span> <span class="hljs-variable">door</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Locked</span>();
-door = door.push();
-System.out.println(door.name()); <span class="hljs-comment">// open</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>Behaviour depends heavily on status, as in a vending machine.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>For two simple states, a boolean is fine.</p>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Published</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">State</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">State</span> <span class="hljs-title function_">publish</span><span class="hljs-params">(<span class="hljs-type">boolean</span> isAdmin)</span> { <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>; }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Document</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-type">State</span> <span class="hljs-variable">state</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Draft</span>();
+    <span class="hljs-type">void</span> <span class="hljs-title function_">publish</span><span class="hljs-params">(<span class="hljs-type">boolean</span> isAdmin)</span> { state = state.publish(isAdmin); }
+}</code></pre></div><p>All rules about "review" are in <code>Review</code>. A new stage is a new class.</p>
+<h3 id="h-drawitfirst-3">Draw it first</h3><p>List the stages and the arrows between them before coding. The diagram shows missing cases, such as what "cancel" does while dispensing, that are easy to overlook in code.</p>
+<h3 id="h-whochangesthestate-4">Who changes the state?</h3><p>Either the state classes return or set the next one, which keeps rules local, or the main object decides, which keeps the whole flow visible. Choose one style.</p>
+<h3 id="h-useitwhen-5">Use it when</h3><p>Behaviour differs a lot between stages and there are several actions.</p>
+<h3 id="h-donotuseitwhen-6">Do not use it when</h3><p>There are two or three states with little logic. An enum is enough.</p>
+<h3 id="h-whereyoullseeit-7">Where you'll see it</h3><p>Vending machines, ATMs, orders, trips, media players.</p>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>State or Strategy?</strong> Same structure. States know about each other and switch; strategies are chosen from outside and do not.</p>
+<p><strong>Can states be shared?</strong> Yes, if they hold no data of their own.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-drawitfirst-3">Draw it first</button><button class="d3" data-jump="h-whochangesthestate-4">Who changes the state?</button><button class="d3" data-jump="h-useitwhen-5">Use it when</button><button class="d3" data-jump="h-donotuseitwhen-6">Do not use it when</button><button class="d3" data-jump="h-whereyoullseeit-7">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-command.html"><small>← Previous</small>Command</a>
       <a class="card" href="dp-template-method.html"><small>Next →</small>Template Method</a>

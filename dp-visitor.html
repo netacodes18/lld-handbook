@@ -72,27 +72,34 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> add a new operation to a set of classes without editing them.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A tax inspector visits shops and cafés and treats each type differently.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>Every new report means editing every class.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Each class has an <code>accept(visitor)</code> method.</li>
-<li>It calls the visitor method for its own type.</li>
-<li>A new operation is just a new visitor.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Visitor</span> { <span class="hljs-type">int</span> <span class="hljs-title function_">circle</span><span class="hljs-params">(<span class="hljs-type">int</span> r)</span>; <span class="hljs-type">int</span> <span class="hljs-title function_">square</span><span class="hljs-params">(<span class="hljs-type">int</span> s)</span>; }
-<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Shape</span> { <span class="hljs-type">int</span> <span class="hljs-title function_">accept</span><span class="hljs-params">(Visitor v)</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Circle</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Shape</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">accept</span><span class="hljs-params">(Visitor v)</span> { <span class="hljs-keyword">return</span> v.circle(<span class="hljs-number">2</span>); } }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Square</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Shape</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">accept</span><span class="hljs-params">(Visitor v)</span> { <span class="hljs-keyword">return</span> v.square(<span class="hljs-number">3</span>); } }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Area</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Visitor</span> {
-    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">circle</span><span class="hljs-params">(<span class="hljs-type">int</span> r)</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">3</span> * r * r; }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">square</span><span class="hljs-params">(<span class="hljs-type">int</span> s)</span> { <span class="hljs-keyword">return</span> s * s; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> add new operations to a set of classes without editing those classes.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>A Visitor is an object holding one method per element type. Each element accepts a visitor and calls the method that matches itself.</p>
+<p>Think of a tax inspector visiting different businesses. The shop and the factory stay as they are; the inspector knows what to do at each. Next week an auditor visits with different rules.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>You have shapes in a drawing program. You need area, then export to text, then export to JSON. Adding each as a method keeps changing every shape class and fills them with unrelated code.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Visitor</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">visit</span><span class="hljs-params">(Circle c)</span>; <span class="hljs-type">void</span> <span class="hljs-title function_">visit</span><span class="hljs-params">(Square s)</span>; }
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Shape</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">accept</span><span class="hljs-params">(Visitor v)</span>; }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Circle</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Shape</span> {
+    <span class="hljs-keyword">final</span> <span class="hljs-type">double</span> <span class="hljs-variable">r</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">accept</span><span class="hljs-params">(Visitor v)</span> { v.visit(<span class="hljs-built_in">this</span>); }
 }
-<span class="hljs-comment">// Use it</span>
-System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Square</span>().accept(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Area</span>())); <span class="hljs-comment">// 9</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>The classes rarely change but operations keep arriving.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>A new class means updating every visitor.</p>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Square</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Shape</span> {
+    <span class="hljs-keyword">final</span> <span class="hljs-type">double</span> <span class="hljs-variable">side</span> <span class="hljs-operator">=</span> <span class="hljs-number">3</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">accept</span><span class="hljs-params">(Visitor v)</span> { v.visit(<span class="hljs-built_in">this</span>); }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">AreaVisitor</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Visitor</span> {
+    <span class="hljs-type">double</span> total;
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">visit</span><span class="hljs-params">(Circle c)</span> { total += Math.PI * c.r * c.r; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">visit</span><span class="hljs-params">(Square s)</span> { total += s.side * s.side; }
+}</code></pre></div><h3 id="h-doubledispatch-3">Double dispatch</h3><p>Why the <code>accept</code> method? Calling <code>shape.accept(v)</code> first picks the shape's class at run time. Inside it, <code>this</code> has an exact type, so the right <code>visit</code> is chosen. Two choices in a row: that is double dispatch.</p>
+<h3 id="h-thetradeofftoremember-4">The trade-off to remember</h3><p>New <strong>operations</strong> are easy: write a visitor. New <strong>element types</strong> are painful: every visitor must change. Use it when the types are stable and operations keep arriving.</p>
+<h3 id="h-amodernalternative-5">A modern alternative</h3><p>In recent Java, sealed interfaces with pattern matching in <code>switch</code> often achieve the same with less code, and the compiler still checks that every type is handled.</p>
+<h3 id="h-whereyoullseeit-6">Where you'll see it</h3><p>Compilers walking syntax trees, and document exporters.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>What does it break?</strong> Elements may need to expose data so visitors can use it, which weakens encapsulation.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-doubledispatch-3">Double dispatch</button><button class="d3" data-jump="h-thetradeofftoremember-4">The trade-off to remember</button><button class="d3" data-jump="h-amodernalternative-5">A modern alternative</button><button class="d3" data-jump="h-whereyoullseeit-6">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-template-method.html"><small>← Previous</small>Template Method</a>
       <a class="card" href="dp-mediator.html"><small>Next →</small>Mediator</a>

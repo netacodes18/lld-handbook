@@ -72,26 +72,43 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> ask for an object, and let someone else decide which exact class to build.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>You order "a coffee" at a counter. You don't assemble it yourself.</p>
-<h3 id="h-theproblem-1">The problem</h3><p><code>new EmailSender()</code> scattered everywhere means editing many places when you add SMS.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Define a common interface.</li>
-<li>Put the choice of class in one method.</li>
-<li>The rest of the code only knows the interface.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Sender</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String text)</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Email</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Sender</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String t)</span> { System.out.println(<span class="hljs-string">"Email: "</span> + t); } }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Sms</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Sender</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String t)</span> { System.out.println(<span class="hljs-string">"SMS: "</span> + t); } }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Senders</span> {
-    <span class="hljs-keyword">static</span> <span class="hljs-type">Sender</span> <span class="hljs-title function_">create</span><span class="hljs-params">(String kind)</span> { <span class="hljs-keyword">return</span> kind.equals(<span class="hljs-string">"sms"</span>) ? <span class="hljs-keyword">new</span> <span class="hljs-title class_">Sms</span>() : <span class="hljs-keyword">new</span> <span class="hljs-title class_">Email</span>(); }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> let a method decide which class to create, so the code using the object does not have to.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>Writing <code>new EmailSender()</code> ties your code to that exact class. Factory Method moves the choice into a method that can be overridden. The surrounding code asks for "a sender" and works with whatever comes back through a shared interface.</p>
+<p>Think of a delivery company. The head office defines how a delivery works, but the road branch supplies a truck and the sea branch supplies a ship.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>A notification service starts with email. Later come SMS and push messages, and <code>if</code> statements choosing between them spread through the code. Each new type means editing working code.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Sender</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String text)</span>; }
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">EmailSender</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Sender</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String t)</span> { <span class="hljs-comment">/* email */</span> } }
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SmsSender</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Sender</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String t)</span> { <span class="hljs-comment">/* sms */</span> } }
+
+<span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Notifier</span> {
+    <span class="hljs-keyword">abstract</span> <span class="hljs-type">Sender</span> <span class="hljs-title function_">createSender</span><span class="hljs-params">()</span>;          <span class="hljs-comment">// the factory method</span>
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">notifyUser</span><span class="hljs-params">(String text)</span> {
+        createSender().send(<span class="hljs-string">"Alert: "</span> + text);
+    }
 }
-<span class="hljs-comment">// Use it</span>
-Senders.create(<span class="hljs-string">"sms"</span>).send(<span class="hljs-string">"Hi"</span>);</code></pre></div><p>This is the simplest form, often called a simple factory. The textbook Factory Method moves <code>create</code> into subclasses that override it.</p>
-<h3 id="h-useitwhen-4">Use it when</h3><p>The exact type depends on input or configuration.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>Don't add a factory for a class that will only ever have one version.</p>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">EmailNotifier</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Notifier</span> {
+    <span class="hljs-type">Sender</span> <span class="hljs-title function_">createSender</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">EmailSender</span>(); }
+}
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SmsNotifier</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Notifier</span> {
+    <span class="hljs-type">Sender</span> <span class="hljs-title function_">createSender</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SmsSender</span>(); }
+}</code></pre></div><p><code>notifyUser</code> is written once. Adding push messages means a new sender and a new notifier, with no edits to existing classes.</p>
+<h3 id="h-simplefactorythelightercousin-3">Simple factory, the lighter cousin</h3><p>Often people mean one method with a <code>switch</code>:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">static</span> <span class="hljs-type">Sender</span> <span class="hljs-title function_">of</span><span class="hljs-params">(String type)</span> {
+    <span class="hljs-keyword">return</span> type.equals(<span class="hljs-string">"sms"</span>) ? <span class="hljs-keyword">new</span> <span class="hljs-title class_">SmsSender</span>() : <span class="hljs-keyword">new</span> <span class="hljs-title class_">EmailSender</span>();
+}</code></pre></div><p>This is not the formal pattern, but it is frequently enough. It keeps the choice in one place. Move to Factory Method when subclasses already exist or the creator has behaviour that differs.</p>
+<h3 id="h-useitwhen-4">Use it when</h3><ul>
+<li>You do not know in advance which class is needed.</li>
+<li>You want others to plug in their own types.</li>
+<li>Creation involves setup you do not want repeated.</li>
+</ul>
+<h3 id="h-tradeoffs-5">Trade-offs</h3><p>You get new types without touching old code, at the cost of more classes. If there is only one product and no sign of another, plain <code>new</code> is clearer.</p>
+<h3 id="h-whereyoullseeit-6">Where you'll see it</h3><p><code>Calendar.getInstance()</code> and <code>NumberFormat.getInstance()</code> return a suitable subclass for your locale (these are static factory methods, a close relative). The coffee machine problem on this site uses a <code>CoffeeFactory</code>.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>What principle does it support?</strong> Open for extension, closed for modification.</p>
+<p><strong>Factory Method or Abstract Factory?</strong> One product versus a family of matching products.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-simplefactorythelightercousin-3">Simple factory, the lighter cousin</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-tradeoffs-5">Trade-offs</button><button class="d3" data-jump="h-whereyoullseeit-6">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-singleton.html"><small>← Previous</small>Singleton</a>
       <a class="card" href="dp-abstract-factory.html"><small>Next →</small>Abstract Factory</a>

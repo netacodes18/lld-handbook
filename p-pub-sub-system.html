@@ -81,25 +81,36 @@
 <li>Deliver in the background so publishers don't wait.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> two subscribers join "sports" → a publisher posts a score → both receive it.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>PubSubService</code> creates topics and takes subscriptions and messages.</li>
+<li><code>Topic</code> keeps its subscriber list and sends messages to them.</li>
+<li><code>Message</code> is what is sent.</li>
+<li><code>Subscriber</code> is an interface. Anything with <code>onMessage</code> can listen, such as the news and alert subscribers.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>The sender must not know who is listening, and one slow listener must not delay the rest. So delivery runs on separate threads. That raises a new question about <strong>order</strong>: messages sent one after another can arrive out of order unless each subscriber has its own queue.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Is delivery order important?</li>
 <li>Must messages survive a restart or a slow subscriber?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Create topics, subscribe, unsubscribe, publish</li>
 <li>Deliver to all current subscribers concurrently</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li><code>Subscriber</code> is a one-method interface.</li>
 <li>Topics hold subscribers in a copy-on-write set, so publishing is safe during changes.</li>
 <li>Delivery runs on an executor so publishers do not wait.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Does a thread pool preserve message order per subscriber?</li>
-<li>Add retries and replay.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Changing the subscriber list while looping over it.</li>
+<li>Letting one subscriber's error stop delivery to the others.</li>
+<li>Never shutting down the worker threads.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>A subscriber is offline?</strong> Store messages and remember the last one each subscriber confirmed, then resend from there.</p>
+<p><strong>Guarantee delivery?</strong> Require an acknowledgement and retry. This means a message may arrive twice, so subscribers should cope with repeats.</p>
+<p><strong>Filter messages?</strong> Let a subscriber register a condition that the topic checks before sending.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-tic-tac-toe.html"><small>← Previous</small>Tic Tac Toe Game</a>
       <a class="card" href="p-elevator-system.html"><small>Next →</small>Elevator</a>

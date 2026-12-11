@@ -81,27 +81,38 @@
 <li>Total the bill with tax and service.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> waiter takes order → chef prepares → waiter is told it is ready → serves → bill printed.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Restaurant</code> holds tables, waiters and chefs. <code>Menu</code> holds <code>MenuItem</code>s.</li>
+<li><code>Order</code> contains <code>OrderItem</code>s, each with its own state: ordered, preparing, ready, served.</li>
+<li>Commands such as prepare and serve carry out actions.</li>
+<li><code>Bill</code> starts with a base amount; tax and service charge are decorators.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Dishes in one order are ready at different times, so the <strong>status belongs to each item</strong>, not just the order. When an item becomes ready, the waiter is notified.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Dine-in only?</li>
 <li>Do dishes in one order progress separately?</li>
 <li>How are tax and service charged?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Manage menu, tables, reservations and staff</li>
 <li>Track each ordered item to served</li>
 <li>Bill and take payment</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Each <code>OrderItem</code> has its own state.</li>
 <li>Preparing and serving are commands.</li>
 <li>Tax and service charge decorate the base bill, and waiters observe ready items.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Deduct ingredient stock per order.</li>
-<li>Split a bill between diners.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Hard-coding tax into the order total.</li>
+<li>Reading prices from the menu at billing time. Store the price when ordering.</li>
+<li>Reserving a table without checking the time slot.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Split the bill?</strong> Assign items to people, or divide the total, giving any leftover cent to one person.</p>
+<p><strong>Ingredient stock?</strong> Reduce stock when cooking starts and hide dishes that cannot be made.</p>
+<p><strong>Priority orders in the kitchen?</strong> Put commands in a priority queue.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-social-networking-service.html"><small>← Previous</small>Social Network</a>
       <a class="card" href="p-concert-ticket-booking-system.html"><small>Next →</small>Concert Ticket Booking</a>

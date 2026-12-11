@@ -72,24 +72,71 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="rust">Rust</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a class is the blueprint, an object is the thing built from it.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>One house plan, many houses. Each house has its own paint colour.</p>
-<h3 id="h-keyideas-1">Key ideas</h3><ul>
-<li><strong>Fields</strong> are what an object knows.</li>
-<li><strong>Methods</strong> are what it can do.</li>
-<li>A <strong>constructor</strong> sets it up when you write <code>new</code>.</li>
-</ul>
-<h3 id="h-example-2">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Dog</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String name;
-    Dog(String name) { <span class="hljs-built_in">this</span>.name = name; }
-    <span class="hljs-type">String</span> <span class="hljs-title function_">bark</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> name + <span class="hljs-string">" says woof"</span>; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a class is the plan, and an object is a real thing built from that plan.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of a <strong>cookie cutter</strong> and the cookies. The cutter decides the shape, but you cannot eat it. That is the <strong>class</strong>.</p>
+<p>Each cookie you press out is an <strong>object</strong>. All have the same shape, yet one can have chocolate chips and another sprinkles. Eating one does nothing to the rest.</p>
+<p><strong>Remember:</strong> a class is the shape; an object is the real thing made from it.</p>
+</blockquote>
+<h3 id="h-whatisit-0">What is it?</h3><p>Programs deal with things: users, orders, cars, bank accounts. Object-oriented programming lets you describe each kind of thing once and then make as many of them as you need.</p>
+<p>The description is the <strong>class</strong>. It says what data each thing carries (its <strong>fields</strong>) and what each thing can do (its <strong>methods</strong>). An <strong>object</strong> is one particular thing made from the class, with its own values in those fields.</p>
+<p>Think of an architect's drawing and the houses built from it. The drawing is not a house; you cannot live in it. Yet every house built from it has the same rooms, and each can be painted a different colour.</p>
+<h3 id="h-incode-1">In code</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">BankAccount</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String owner;     <span class="hljs-comment">// field</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> balance;            <span class="hljs-comment">// field</span>
+
+    BankAccount(String owner) {     <span class="hljs-comment">// constructor</span>
+        <span class="hljs-built_in">this</span>.owner = owner;
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">deposit</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span> {      <span class="hljs-comment">// method</span>
+        balance += amount;
+    }
+
+    <span class="hljs-type">int</span> <span class="hljs-title function_">balance</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> balance; }
 }
-<span class="hljs-comment">// Use it</span>
-System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Dog</span>(<span class="hljs-string">"Bruno"</span>).bark());
-System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Dog</span>(<span class="hljs-string">"Milo"</span>).bark());</code></pre></div><h3 id="h-commonmistake-3">Common mistake</h3><p>Making fields <code>static</code>, so all objects share one value by accident.</p>
-<h3 id="h-checkyourself-4">Check yourself</h3><p>What would be the fields and methods of a <code>Book</code>?</p>
+
+<span class="hljs-type">BankAccount</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BankAccount</span>(<span class="hljs-string">"Asha"</span>);
+<span class="hljs-type">BankAccount</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BankAccount</span>(<span class="hljs-string">"Ravi"</span>);
+a.deposit(<span class="hljs-number">500</span>);
+System.out.println(a.balance()); <span class="hljs-comment">// 500</span>
+System.out.println(b.balance()); <span class="hljs-comment">// 0</span></code></pre></div><p>Both accounts follow the same rules, but money put into one does not appear in the other. Each object keeps its own state.</p>
+<h3 id="h-theconstructor-2">The constructor</h3><p>A constructor runs when an object is created. Its job is to leave the object in a sensible state from the first moment. If an account without an owner makes no sense, require the owner in the constructor, and no such account can ever exist.</p>
+<h3 id="h-variablesholdreferences-3">Variables hold references</h3><p>A variable of a class type does not contain the object. It points to it. After <code>BankAccount c = a;</code> there is still one account, reachable by two names, and a deposit through <code>c</code> shows up through <code>a</code>. This explains why <code>==</code> asks "is it the very same object?", while <code>equals</code> can ask "do they mean the same thing?".</p>
+<h3 id="h-staticmembers-4">Static members</h3><p>A field or method marked <code>static</code> belongs to the class itself, not to any one object. A counter of how many accounts have been opened is a good example. Use it sparingly: shared data that anyone can change is hard to reason about.</p>
+<h3 id="h-howtofindclassesinaproblem-5">How to find classes in a problem</h3><p>Read the requirements and note the nouns. For a library: book, member, loan. Keep a noun as a class when it has data of its own or something it does. A member's name is just a field; a loan has a date, a due date and a rule for being late, so it deserves a class.</p>
+<h3 id="h-explainedfromzero-6">Explained from zero</h3><p>Imagine you are making a game with three dogs. Without classes you might write separate variables: <code>dog1Name</code>, <code>dog1Age</code>, <code>dog2Name</code>, <code>dog2Age</code>. With thirty dogs this becomes impossible, and nothing in the code says that a name and an age belong to the same dog.</p>
+<p>A class bundles them. You say once, "a dog has a name and an age, and it can bark". Then each dog is one object.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Dog</span> {
+    String name;                       <span class="hljs-comment">// what a dog has</span>
+    <span class="hljs-type">int</span> age;
+
+    Dog(String name, <span class="hljs-type">int</span> age) {        <span class="hljs-comment">// how a dog is made</span>
+        <span class="hljs-built_in">this</span>.name = name;
+        <span class="hljs-built_in">this</span>.age = age;
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">bark</span><span class="hljs-params">()</span> {                      <span class="hljs-comment">// what a dog does</span>
+        System.out.println(name + <span class="hljs-string">" says woof"</span>);
+    }
+}
+
+<span class="hljs-type">Dog</span> <span class="hljs-variable">max</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Dog</span>(<span class="hljs-string">"Max"</span>, <span class="hljs-number">3</span>);
+<span class="hljs-type">Dog</span> <span class="hljs-variable">bella</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Dog</span>(<span class="hljs-string">"Bella"</span>, <span class="hljs-number">5</span>);
+max.bark();   <span class="hljs-comment">// Max says woof</span>
+bella.bark();   <span class="hljs-comment">// Bella says woof</span></code></pre></div><p>Read <code>new Dog("Max", 3)</code> as "make one new dog with these values". The same <code>bark</code> method prints different names because it uses the data of whichever dog you call it on.</p>
+<h3 id="h-tryityourself-7">Try it yourself</h3><p>Write a <code>Student</code> class with a name and three marks, and a method that returns the average. Create two students and check that changing one does not affect the other.</p>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>One class that does everything.</li>
+<li>Objects that can be created half empty and filled in later.</li>
+<li>Classes that only hold data, with all the logic written elsewhere.</li>
+</ul>
+<h3 id="h-interviewquestions-9">Interview questions</h3><p><strong>What is the difference between a class and an object?</strong> A class is a definition. An object is an instance of it that exists in memory while the program runs.</p>
+<p><strong>What does <code>this</code> mean?</strong> The object whose method is currently running.</p>
+<p><strong>Can a class exist with no objects?</strong> Yes. Its static members can still be used.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-keyideas-1">Key ideas</button><button class="d3" data-jump="h-example-2">Example</button><button class="d3" data-jump="h-commonmistake-3">Common mistake</button><button class="d3" data-jump="h-checkyourself-4">Check yourself</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-incode-1">In code</button><button class="d3" data-jump="h-theconstructor-2">The constructor</button><button class="d3" data-jump="h-variablesholdreferences-3">Variables hold references</button><button class="d3" data-jump="h-staticmembers-4">Static members</button><button class="d3" data-jump="h-howtofindclassesinaproblem-5">How to find classes in a problem</button><button class="d3" data-jump="h-explainedfromzero-6">Explained from zero</button><button class="d3" data-jump="h-tryityourself-7">Try it yourself</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-interviewquestions-9">Interview questions</button></aside></div></div>
     <nav class="pager">
       <span></span>
       <a class="card" href="oop-interfaces.html"><small>Next →</small>Interfaces</a>

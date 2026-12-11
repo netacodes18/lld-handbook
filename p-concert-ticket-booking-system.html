@@ -81,25 +81,36 @@
 <li>Release them if cancelled.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> two users want A1 → one gets in first → A1 is booked → the other is told it is gone.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Concert</code> has an artist, venue, date and seats.</li>
+<li><code>Seat</code> has a type, price and status.</li>
+<li><code>Booking</code> ties a <code>User</code> to chosen seats and is pending, confirmed or cancelled.</li>
+<li><code>ConcertTicketBookingSystem</code> searches and books.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Thousands try to buy the same seats at once. Booking several seats must be <strong>all or nothing</strong>: if one is taken, release the others and tell the user.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>How big is the rush at release time?</li>
 <li>Are seats held during payment?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Search concerts and view seats</li>
 <li>Book several seats together, cancel</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Booking locks while it checks and takes seats, so it is all or nothing.</li>
 <li>Seat <code>book</code> and <code>release</code> are synchronized.</li>
 <li>A custom exception reports an unavailable seat.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Add a timed hold and a waiting list.</li>
-<li>How would you keep it fair under heavy load?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Checking availability, then booking in a separate unprotected step.</li>
+<li>One lock for every concert.</li>
+<li>Never freeing seats from abandoned payments.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Hold seats for ten minutes?</strong> Mark them reserved with an expiry, and release them if payment does not arrive.</p>
+<p><strong>Huge demand?</strong> Put buyers in a waiting queue and let a few through at a time.</p>
+<p><strong>Several servers?</strong> A lock inside one program is not enough. Update the seat in the database only where its status is still available.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-restaurant-management-system.html"><small>← Previous</small>Restaurant Management</a>
       <a class="card" href="p-cricinfo.html"><small>Next →</small>CricInfo</a>

@@ -81,25 +81,36 @@
 <li>Track the order through its stages.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> add to cart → place order → pay → stock reduced → shipped → delivered.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Product</code>, <code>Customer</code>, <code>ShoppingCart</code> and <code>CartItem</code> cover browsing.</li>
+<li><code>Order</code> with <code>OrderLineItem</code>s is what was bought. Its states: placed, shipped, delivered, cancelled.</li>
+<li><code>InventoryService</code>, <code>OrderService</code>, <code>PaymentService</code> and <code>SearchService</code> split the work.</li>
+<li>Payment strategies cover card and UPI. Gift wrap is a decorator.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A cart is a wish; an order is a record. When ordering, <strong>copy the price</strong> into the order line, and reduce stock safely so the last item is not sold twice. If payment fails, put the stock back.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>When is stock reserved?</li>
 <li>Can orders be cancelled after shipping?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Search by name or category</li>
 <li>Cart, order, payment, status tracking</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Order states restrict shipping, delivery and cancellation.</li>
 <li>Stock updates are synchronized.</li>
 <li>Payment is a strategy, gift wrap is a decorator, customers observe orders.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Payment fails after stock was taken. Undo it.</li>
-<li>Add discount rules.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Orders that point at the live product price.</li>
+<li>Cancelling after shipping without a return process.</li>
+<li>One service class doing everything.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Reserve stock in the cart?</strong> Usually reserve at checkout, with a time limit.</p>
+<p><strong>Flash sales?</strong> Use an atomic "reduce only if stock is above zero" update and a queue.</p>
+<p><strong>Recommendations?</strong> A separate service that looks at past orders.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-movie-ticket-booking-system.html"><small>← Previous</small>Movie Ticket Booking</a>
       <a class="card" href="p-online-stock-brokerage-system.html"><small>Next →</small>Online Stock Brokerage</a>

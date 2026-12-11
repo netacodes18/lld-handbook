@@ -72,22 +72,67 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="rust">Rust</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a list of things a class promises it can do.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A wall socket. Any device with the right plug works.</p>
-<h3 id="h-keyideas-1">Key ideas</h3><ul>
-<li>It says <strong>what</strong>, not <strong>how</strong>.</li>
-<li>A class can implement several interfaces.</li>
-<li>Code that uses the interface accepts any implementation.</li>
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a list of things an object promises it can do, without saying how.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of a <strong>USB port</strong>. It does not care whether you plug in a keyboard, a camera or a memory stick. It only requires that the plug fits and speaks the agreed language.</p>
+<p>An interface is that agreement. Each device keeps its promise in its own way, and new devices work without anyone rebuilding the port.</p>
+<p><strong>Remember:</strong> an interface says <strong>what</strong> must be possible; each class decides <strong>how</strong>.</p>
+</blockquote>
+<h3 id="h-whatisit-0">What is it?</h3><p>An interface names some methods and leaves their bodies to others. A class that <strong>implements</strong> the interface promises to provide them. Code can then work with the promise and never care which class keeps it.</p>
+<p>Think of a wall socket. The socket fixes the shape and the voltage. A lamp, a fan and a charger all work because they follow that shape, and the socket does not need to know what is plugged in.</p>
+<h3 id="h-theproblemitsolves-1">The problem it solves</h3><p>Suppose a shop takes card payments, and the checkout creates a <code>CardPayment</code> directly. Adding another payment method means opening the checkout and adding conditions, and testing the checkout would try to charge a real card.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">PaymentMethod</span> {
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span>;
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CardPayment</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PaymentMethod</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span> { <span class="hljs-comment">/* talk to the bank */</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>; }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">UpiPayment</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PaymentMethod</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span> { <span class="hljs-comment">/* send a UPI request */</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>; }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Checkout</span> {
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">complete</span><span class="hljs-params">(<span class="hljs-type">int</span> total, PaymentMethod method)</span> {
+        <span class="hljs-keyword">return</span> method.pay(total);
+    }
+}</code></pre></div><p><code>Checkout</code> is now finished. A wallet payment is a new class, and a test can pass in <code>amount -&gt; true</code> without touching a bank.</p>
+<h3 id="h-programmingtoaninterface-2">Programming to an interface</h3><p>You will often hear "program to an interface, not an implementation". It means: declare variables and parameters with the most general type that does what you need.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">names</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();</code></pre></div><p>The rest of the code only relies on <code>names</code> being a list, so switching to another kind of list changes one line.</p>
+<h3 id="h-severalatonce-3">Several at once</h3><p>A Java class can extend only one class but implement many interfaces. A <code>Duck</code> can be both <code>Flyer</code> and <code>Swimmer</code>. This describes abilities honestly without forcing everything into one family tree.</p>
+<h3 id="h-interfaceorabstractclass-4">Interface or abstract class?</h3><p>An <strong>interface</strong> describes what something can do, and suits unrelated classes. An <strong>abstract class</strong> holds shared fields and code for closely related ones. If you find yourself copying the same method body into every implementation, an abstract class may help. Java also allows <code>default</code> methods in interfaces, but they cannot hold per-object data.</p>
+<h3 id="h-explainedfromzero-5">Explained from zero</h3><p>Suppose your app has a button "Share". Some users share by WhatsApp, some by email. The button only needs one thing from either: the ability to send.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Shareable</span> {
+    <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String message)</span>;        <span class="hljs-comment">// no body: just the promise</span>
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">WhatsApp</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Shareable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String m)</span> { System.out.println(<span class="hljs-string">"WhatsApp: "</span> + m); }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Email</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Shareable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String m)</span> { System.out.println(<span class="hljs-string">"Email: "</span> + m); }
+}
+
+<span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">shareButton</span><span class="hljs-params">(Shareable app)</span> {
+    app.send(<span class="hljs-string">"Check this out!"</span>);
+}
+
+shareButton(<span class="hljs-keyword">new</span> <span class="hljs-title class_">WhatsApp</span>());
+shareButton(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Email</span>());</code></pre></div><p><code>shareButton</code> was written once and works with both. Next year you can add Telegram without opening it.</p>
+<h3 id="h-tryityourself-6">Try it yourself</h3><p>Make an interface <code>Playable</code> with a <code>play()</code> method, and write classes for a song and a video. Put both in one list and play them in a loop.</p>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>A huge interface that forces classes to leave methods empty.</li>
+<li>An interface for every class, even with only one implementation and no reason to swap it.</li>
+<li>Names that reveal one implementation, such as <code>SqlSaver</code>.</li>
 </ul>
-<h3 id="h-example-2">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Payment</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Card</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Payment</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> a)</span> { System.out.println(<span class="hljs-string">"Card "</span> + a); } }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Cash</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Payment</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> a)</span> { System.out.println(<span class="hljs-string">"Cash "</span> + a); } }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Payment</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cash</span>();
-p.pay(<span class="hljs-number">100</span>);</code></pre></div><h3 id="h-commonmistake-3">Common mistake</h3><p>One giant interface that forces classes to write methods they don't need.</p>
-<h3 id="h-checkyourself-4">Check yourself</h3><p>Could you add a UPI payment without changing existing code?</p>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>Why do interfaces make testing easier?</strong> A fake implementation can replace a slow or risky dependency.</p>
+<p><strong>Can you create an object of an interface?</strong> Not directly, but you can create an anonymous class or a lambda that implements it.</p>
+<p><strong>Which patterns rely on interfaces?</strong> Strategy, Observer, Factory and many more.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-keyideas-1">Key ideas</button><button class="d3" data-jump="h-example-2">Example</button><button class="d3" data-jump="h-commonmistake-3">Common mistake</button><button class="d3" data-jump="h-checkyourself-4">Check yourself</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblemitsolves-1">The problem it solves</button><button class="d3" data-jump="h-programmingtoaninterface-2">Programming to an interface</button><button class="d3" data-jump="h-severalatonce-3">Several at once</button><button class="d3" data-jump="h-interfaceorabstractclass-4">Interface or abstract class?</button><button class="d3" data-jump="h-explainedfromzero-5">Explained from zero</button><button class="d3" data-jump="h-tryityourself-6">Try it yourself</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="oop-classes-and-objects.html"><small>← Previous</small>Classes and Objects</a>
       <a class="card" href="oop-encapsulation.html"><small>Next →</small>Encapsulation</a>

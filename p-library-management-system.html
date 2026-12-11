@@ -81,26 +81,38 @@
 <li>Tell waiting members when a copy returns.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> Asha borrows the only copy → Ben places a hold → Asha returns it → Ben is notified.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>LibraryItem</code> is the title (<code>Book</code> or <code>Magazine</code>). <code>BookCopy</code> is one physical copy.</li>
+<li><code>Member</code> borrows copies. <code>Loan</code> records which copy, who and when.</li>
+<li><code>ItemState</code> classes: available, checked out, on hold.</li>
+<li>Search strategies look by title or author.</li>
+<li><code>TransactionService</code> creates and ends loans.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Separate the <strong>title</strong> from the <strong>copy</strong>. A library may own three copies of one book. You search for a title but you borrow a copy. Merging the two makes it impossible to say which copy is out.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Loan length and limit per member?</li>
 <li>Are there fines?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Catalogue books and magazines with multiple copies</li>
 <li>Check out, return, hold</li>
 <li>Search by title or author</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li><code>LibraryItem</code> (the work) is separate from <code>BookCopy</code> (the thing on the shelf).</li>
 <li>Copy states: available, checked out, on hold.</li>
 <li>Members observe items to hear when one frees up.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Where would you enforce borrowing limits?</li>
-<li>Make holds a queue with expiry.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>One class for both title and copy.</li>
+<li>Letting someone else take a returned copy that is held for a member.</li>
+<li>No limit on how many items a member can borrow.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Late fees?</strong> Compare the return date with the due date, using a fee strategy.</p>
+<p><strong>A queue of holds?</strong> Keep a first-come, first-served list per title and notify the next member on return.</p>
+<p><strong>E-books?</strong> A new item type whose "copies" are licences.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-airline-management-system.html"><small>← Previous</small>Airline Management</a>
       <a class="card" href="p-social-networking-service.html"><small>Next →</small>Social Network</a>

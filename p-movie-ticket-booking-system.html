@@ -81,26 +81,37 @@
 <li>Confirm, or release on failure or timeout.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> pick two seats → they are held → pay → booking confirmed.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>City</code>, <code>Cinema</code>, <code>Screen</code> and <code>Seat</code> describe places. <code>Movie</code> and <code>Show</code> describe what plays when.</li>
+<li><code>SeatLockManager</code> holds seats while a user pays.</li>
+<li><code>Booking</code> and <code>Payment</code> complete the purchase.</li>
+<li>Pricing strategies differ for weekdays and weekends.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A user needs a few minutes to pay. Seats are <strong>locked with a timeout</strong>: others cannot take them, but if payment never comes they are freed automatically.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>How long is a seat held?</li>
 <li>Does price depend on seat type or day?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Cities, cinemas, screens and shows</li>
 <li>Lock seats, pay, book</li>
 <li>Release seats if payment does not happen</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li><code>SeatLockManager</code> locks per show and releases after a timeout (very short here, for the demo).</li>
 <li>Pricing and payment are strategies.</li>
 <li>Users can observe a movie for new shows.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Make holds work across several servers.</li>
-<li>Payment succeeds just after the hold expires. Then what?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Storing seat status on the screen instead of per show.</li>
+<li>Locks with no expiry, so seats stay blocked forever.</li>
+<li>Confirming after the lock already expired. Check again at confirmation.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Several servers?</strong> Keep locks in a shared store with expiry, such as a database or Redis.</p>
+<p><strong>Offers and coupons?</strong> Wrap or chain price calculations.</p>
+<p><strong>Show cancelled?</strong> Notify all booking holders and refund.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-course-registration-system.html"><small>← Previous</small>Course Registration</a>
       <a class="card" href="p-online-shopping-service.html"><small>Next →</small>Online Shopping</a>

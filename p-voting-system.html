@@ -81,25 +81,35 @@
 <li>Count and announce.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> open poll → Asha votes → Asha tries again and is refused → close → count.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Voter</code> and <code>Candidate</code> are the people.</li>
+<li><code>VoteRecord</code> stores that a vote happened.</li>
+<li><code>VotingSystem</code> registers people, opens and closes voting, and counts.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>One person, one vote, even if they press the button twice at once. "Has this voter voted?" and "record the vote" must be a single locked step.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>How secret must a vote be?</li>
 <li>Must results be auditable?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Open and close voting</li>
 <li>Reject duplicates and unknown IDs</li>
 <li>Tally results</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>A read-write lock lets many votes proceed while opening and closing take exclusive access.</li>
 <li>Concurrent collections and atomic counters hold the tally.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Separate voter identity from the ballot.</li>
-<li>Support ranked-choice counting.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Accepting votes before opening or after closing.</li>
+<li>Allowing votes from unregistered people or for unknown candidates.</li>
+<li>Storing the voter next to the chosen candidate when ballots should be secret.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Keep ballots secret?</strong> Store who voted separately from what was voted.</p>
+<p><strong>Detect tampering?</strong> Keep an append-only log where each entry includes a fingerprint of the previous one.</p>
+<p><strong>Ties?</strong> Report them and apply a rule agreed in advance.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-file-directory.html"><small>← Previous</small>File Directory</a>
       <span></span>

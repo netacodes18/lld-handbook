@@ -81,24 +81,35 @@
 <li>Add check and checkmate (the code leaves this open).</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> White picks a pawn → the pawn confirms the move is legal → board updates → Black's turn.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>ChessGame</code> runs the turns between two <code>Player</code>s.</li>
+<li><code>Board</code> is an 8x8 grid of <code>Cell</code>s.</li>
+<li><code>Piece</code> is the base class; each of the six pieces answers <code>canMove</code> in its own way.</li>
+<li><code>Move</code> records a start and end square.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A move can follow the piece's shape and still be illegal: the path may be blocked, the target may hold your own piece, or it may leave your king in check. The usual check is to try the move, see whether your king is attacked, then undo it. Note that checkmate and stalemate are left unfinished in the code on this site.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Are castling, en passant and promotion needed?</li>
 <li>Must it detect check and checkmate?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Alternate turns and validate moves</li>
 <li>End the game on a result</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Each piece subclass implements <code>canMove</code>.</li>
 <li><code>Board</code> applies moves and rejects illegal ones with an exception.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Checkmate and stalemate are left as TODOs in this code. Design them.</li>
-<li>Add undo with a move history.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>One huge <code>switch</code> on piece type instead of a method per piece.</li>
+<li>Forgetting blocked paths (only the knight jumps).</li>
+<li>Ignoring castling, en passant and promotion without saying so.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Detect checkmate?</strong> The king is in check and no legal move by that side removes the check.</p>
+<p><strong>Undo moves?</strong> Keep a history that includes any captured piece.</p>
+<p><strong>Computer opponent?</strong> Search a few moves ahead and score positions by material.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-splitwise.html"><small>← Previous</small>Splitwise</a>
       <a class="card" href="p-snake-and-ladder.html"><small>Next →</small>Snake and Ladder</a>

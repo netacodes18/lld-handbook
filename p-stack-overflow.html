@@ -72,37 +72,52 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="typescript">TypeScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>A question-and-answer site where votes and accepted answers build each author's reputation.</p>
-<p><strong>Think of it like:</strong> a class noticeboard where good answers earn their writer points.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model user, question, answer, comment and tag.</li>
-<li>Give questions and answers a shared voting ability.</li>
-<li>Let a separate object update points when votes happen.</li>
-<li>Add search last.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>Stack Overflow is a question and answer site. People ask questions, others answer, everyone votes, and good contributions earn reputation. It is a useful exercise because the objects are easy to name, but the rules connecting them take some care.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Users can post questions with tags, answer them, comment, and vote up or down. The person who asked can mark an answer as accepted. Votes and accepted answers change reputation. People can search by keyword, tag or author.</p>
+<p>Think of a classroom noticeboard where helpful notes collect stars, and people whose notes collect many stars become trusted.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Can you vote on your own post?</li>
+<li>Can a vote be changed?</li>
+<li>Who may accept an answer, and can the choice change?</li>
+<li>Do comments get votes? (In this design they do not.)</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p>Questions, answers and comments are all pieces of writing with an author. That shared part lives in <strong><code>Content</code></strong>. Questions and answers can also be voted on and commented on, so <strong><code>Post</code></strong> adds that, and <strong><code>Question</code></strong> and <strong><code>Answer</code></strong> extend it. <strong><code>Comment</code></strong> extends only <code>Content</code>.</p>
+<p>This is inheritance used well: each level adds something that all its children truly have.</p>
+<p><strong><code>User</code></strong> holds a reputation score, <strong><code>Tag</code></strong> labels questions, and <strong><code>StackOverflowService</code></strong> is the single entry point that keeps users, questions and answers in maps.</p>
+<h3 id="h-howvotingworks-3">How voting works</h3><p>Each post keeps a map from user ID to the vote that user cast. That one map solves two problems:</p>
+<ul>
+<li>Voting the same way twice does nothing.</li>
+<li>Switching from up to down moves the score by <strong>two</strong>, because the old vote is removed and the new one added.</li>
+</ul>
+<p><code>vote</code> is <code>synchronized</code>, so two votes arriving together cannot corrupt the count.</p>
+<h3 id="h-keepingreputationoutofthepost-4">Keeping reputation out of the post</h3><p>A post should not know the reputation rules. So after a vote it only announces what happened, and <strong><code>ReputationManager</code></strong> listens. This is the <strong>Observer pattern</strong>.</p>
+<div class="tablewrap"><table><thead><tr><th>What happened</th><th>Effect</th></tr></thead><tbody><tr><td>Question upvoted</td><td>author +5</td></tr><tr><td>Answer upvoted</td><td>author +10</td></tr><tr><td>Answer accepted</td><td>answer's author +15</td></tr><tr><td>Post downvoted</td><td>author -1, voter -2</td></tr></tbody></table></div><p>If you later add badges or email alerts, you add another observer. The voting code does not change.</p>
+<h3 id="h-searching-5">Searching</h3><p><code>SearchStrategy</code> has a <code>filter</code> method, with versions for keyword, tag and user. <code>searchQuestions</code> accepts a list of them and applies one after another, each narrowing the previous result. "Java questions by Asha that mention threads" needs no new class.</p>
+<h3 id="h-followingonequestionthrough-6">Following one question through</h3><ol>
+<li>Asha posts a question tagged <code>java</code>. The service attaches the reputation manager to it.</li>
+<li>Ravi posts an answer.</li>
+<li>Asha upvotes it, so Ravi gains 10.</li>
+<li>Asha accepts it, so Ravi gains another 15.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> Asha asks → Ben answers → Asha upvotes and accepts it → Ben's reputation goes up.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
-<li>Which actions change reputation, and by how much?</li>
-<li>Can a user change or withdraw a vote?</li>
-<li>What must search cover?</li>
+<h3 id="h-gapsworthnoticing-7">Gaps worth noticing</h3><ul>
+<li><code>acceptAnswer</code> refuses an answer written by the question's own author, and allows only one accepted answer. It does <strong>not</strong> receive the ID of the person accepting, so it cannot check that only the asker does it.</li>
+<li>When a vote is switched, the score is corrected but the reputation points given for the old vote are not taken back.</li>
+<li>Nothing stops a user voting on their own post.</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
-<li>Ask, answer, comment, tag and vote</li>
-<li>The asker can accept an answer</li>
-<li>Search by keyword, tag or user</li>
+<p>Each of these is a good, small improvement to try yourself.</p>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>Storing only a vote count, so you cannot tell who already voted.</li>
+<li>Changing reputation directly from many places.</li>
+<li>Making <code>Comment</code> a post when it should not be votable.</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
-<li><code>Question</code> and <code>Answer</code> share a <code>Post</code> base that handles voting.</li>
-<li>Posts publish events and <code>ReputationManager</code> listens, so scoring rules stay out of the model.</li>
-<li>Each way of searching is a <code>SearchStrategy</code>.</li>
-<li>Voting is synchronized and reputation is atomic.</li>
-</ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Add badges without touching <code>Post</code>.</li>
-<li>How would search work with millions of questions?</li>
-</ul>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>Badges.</strong> A new observer that counts events per user.</p>
+<p><strong>Large scale search.</strong> Filtering every question is fine for a demo. With millions, keep an index from words and tags to question IDs.</p>
+<p><strong>Closing duplicates.</strong> Give a question a status and refuse new answers when closed.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Why an abstract <code>Post</code>?</strong> Voting and commenting are identical for questions and answers, so they are written once.</p>
+<p><strong>Why a map for voters?</strong> Looking up one user's vote is instant, and it prevents repeats.</p>
+<p><strong>How would you test reputation?</strong> Send the manager an event and check the user's score, with no service needed.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-howvotingworks-3">How voting works</button><button class="d3" data-jump="h-keepingreputationoutofthepost-4">Keeping reputation out of the post</button><button class="d3" data-jump="h-searching-5">Searching</button><button class="d3" data-jump="h-followingonequestionthrough-6">Following one question through</button><button class="d3" data-jump="h-gapsworthnoticing-7">Gaps worth noticing</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-parking-lot.html"><small>← Previous</small>Parking Lot</a>
       <a class="card" href="p-vending-machine.html"><small>Next →</small>Vending Machine</a>

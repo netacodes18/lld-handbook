@@ -72,21 +72,58 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="rust">Rust</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> two objects know each other but neither owns the other.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A doctor and a patient. Each exists without the other.</p>
-<h3 id="h-keyideas-1">Key ideas</h3><ul>
-<li>It can go one way or both ways.</li>
-<li>It can be one-to-one, one-to-many or many-to-many.</li>
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> two objects know about each other and work together, but neither owns the other.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of <strong>pen friends</strong>. They know each other and exchange letters, but neither belongs to the other.</p>
+<p>If they stop writing, both carry on with their lives.</p>
+<p><strong>Remember:</strong> they are connected, but nobody owns anybody.</p>
+</blockquote>
+<h3 id="h-whatisit-0">What is it?</h3><p>Objects rarely work alone. Association is the general word for "this one has a link to that one". Each has its own life: either can be created or removed without destroying the other.</p>
+<p>Think of a doctor and a patient. The doctor treats the patient. If the patient moves away, the doctor carries on, and the other way round.</p>
+<h3 id="h-incode-1">In code</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Doctor</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;Patient&gt; <span class="hljs-variable">patients</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+    <span class="hljs-type">void</span> <span class="hljs-title function_">accept</span><span class="hljs-params">(Patient p)</span> { patients.add(p); }
+}</code></pre></div><p>The patient is created elsewhere and merely referenced.</p>
+<h3 id="h-howmany-2">How many?</h3><ul>
+<li><strong>One to one:</strong> a person and a passport.</li>
+<li><strong>One to many:</strong> a teacher and the classes they teach.</li>
+<li><strong>Many to many:</strong> students and courses.</li>
 </ul>
-<h3 id="h-example-2">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">record</span> <span class="hljs-title class_">Teacher</span><span class="hljs-params">(String name)</span> {}
-<span class="hljs-keyword">record</span> <span class="hljs-title class_">Student</span><span class="hljs-params">(String name, Teacher mentor)</span> {}
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Teacher</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Teacher</span>(<span class="hljs-string">"Ms Rao"</span>);
-<span class="hljs-type">Student</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Student</span>(<span class="hljs-string">"Ali"</span>, t);
-System.out.println(s.mentor().name());</code></pre></div><h3 id="h-commonmistake-3">Common mistake</h3><p>Linking both directions when one is enough, then forgetting to update one side.</p>
-<h3 id="h-checkyourself-4">Check yourself</h3><p>Does the teacher need a list of students in your design?</p>
+<p>Writing this down early prevents wrong fields. If a student can take many courses, a single <code>Course course</code> field will not do.</p>
+<h3 id="h-onewayorbothways-3">One way or both ways?</h3><p>A <strong>one-way</strong> link is simpler: an order knows its customer, and the customer need not hold orders. A <strong>two-way</strong> link is convenient but must be kept in step. Put the update in one method so both sides change together:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-type">void</span> <span class="hljs-title function_">enrol</span><span class="hljs-params">(Student s)</span> {
+    students.add(s);
+    s.addCourse(<span class="hljs-built_in">this</span>);
+}</code></pre></div><h3 id="h-whenthelinkhasitsowndata-4">When the link has its own data</h3><p>A grade belongs neither to the student nor to the course. It belongs to the pairing. Make the pairing a class, <code>Enrollment</code>, holding the student, the course and the grade. This happens often: a booking, a loan and a ticket are all relationships turned into objects.</p>
+<h3 id="h-explainedfromzero-5">Explained from zero</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Driver</span> {
+    String name;
+    Driver(String name) { <span class="hljs-built_in">this</span>.name = name; }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Cab</span> {
+    <span class="hljs-keyword">private</span> Driver driver;
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">assign</span><span class="hljs-params">(Driver d)</span> { driver = d; }     <span class="hljs-comment">// link them</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">endShift</span><span class="hljs-params">()</span>       { driver = <span class="hljs-literal">null</span>; }  <span class="hljs-comment">// unlink them</span>
+}
+
+<span class="hljs-type">Driver</span> <span class="hljs-variable">ravi</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Driver</span>(<span class="hljs-string">"Ravi"</span>);
+<span class="hljs-type">Cab</span> <span class="hljs-variable">cab</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cab</span>();
+cab.assign(ravi);
+cab.endShift();
+System.out.println(ravi.name);   <span class="hljs-comment">// Ravi is still here</span></code></pre></div><p>Linking and unlinking does not create or destroy anyone. The two objects simply know each other for a while.</p>
+<h3 id="h-tryityourself-6">Try it yourself</h3><p>Model students and courses, where a student can join many courses and a course has many students. Write one <code>enrol</code> method that updates both sides.</p>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Two-way links "just in case".</li>
+<li>Updating only one side.</li>
+<li>Treating a simple reference as ownership and deleting the other object.</li>
+</ul>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>How is association different from dependency?</strong> In an association the link is stored. A dependency is brief, such as a parameter used inside one method.</p>
+<p><strong>How is it drawn in UML?</strong> A solid line, with an arrow if it goes one way.</p>
+<p><strong>What are aggregation and composition?</strong> Two stronger, more specific forms of association.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-keyideas-1">Key ideas</button><button class="d3" data-jump="h-example-2">Example</button><button class="d3" data-jump="h-commonmistake-3">Common mistake</button><button class="d3" data-jump="h-checkyourself-4">Check yourself</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-incode-1">In code</button><button class="d3" data-jump="h-howmany-2">How many?</button><button class="d3" data-jump="h-onewayorbothways-3">One way or both ways?</button><button class="d3" data-jump="h-whenthelinkhasitsowndata-4">When the link has its own data</button><button class="d3" data-jump="h-explainedfromzero-5">Explained from zero</button><button class="d3" data-jump="h-tryityourself-6">Try it yourself</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="oop-polymorphism.html"><small>← Previous</small>Polymorphism</a>
       <a class="card" href="oop-aggregation.html"><small>Next →</small>Aggregation</a>

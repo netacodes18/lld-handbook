@@ -72,36 +72,49 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="typescript">TypeScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>A small library that applications call to write messages at different severity levels to different places.</p>
-<p><strong>Think of it like:</strong> a diary that can write to several notebooks and skip unimportant notes.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Define the levels in order of seriousness.</li>
-<li>Make a message object with time, level and text.</li>
-<li>Define "where to write" as an interface.</li>
-<li>Filter by level, then send to every destination.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A logging framework records what a program is doing, so that when something goes wrong you can find out why. You have probably used one. Designing it shows how to build something that is <strong>flexible</strong> (many places to write, many formats) and <strong>out of the way</strong> (it must not slow your program down).</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Code calls <code>logger.info("Order placed")</code>. The framework decides whether that message is important enough to keep, formats it, and writes it to one or more places such as the console and a file.</p>
+<p>Think of a ship's logbook with a clerk. Officers call out what happened and carry on working; the clerk writes it down.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Which levels? Here: <code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code>, <code>FATAL</code>, from least to most serious.</li>
+<li>Where can messages go?</li>
+<li>Should different parts of the app have different settings?</li>
+<li>Is it acceptable to lose a few messages if the program crashes?</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p>Each class answers one question.</p>
+<div class="tablewrap"><table><thead><tr><th>Class</th><th>Question it answers</th></tr></thead><tbody><tr><td><code>Logger</code></td><td>Is this message important enough?</td></tr><tr><td><code>LogMessage</code></td><td>What happened, where and how serious?</td></tr><tr><td><code>LogAppender</code></td><td>Where should it be written?</td></tr><tr><td><code>LogFormatter</code></td><td>What should the line look like?</td></tr><tr><td><code>AsyncLogProcessor</code></td><td>Who does the slow writing?</td></tr><tr><td><code>LogManager</code></td><td>Where do I get a logger?</td></tr></tbody></table></div><p>Keeping "where" apart from "how it looks" means any format works with any destination. Both are interfaces, so you can add your own. This is the <strong>Strategy pattern</strong> twice.</p>
+<h3 id="h-levelsfilterthenoise-3">Levels filter the noise</h3><p>A logger ignores anything below its level. In production you might set <code>INFO</code>, and every debug message is dropped before any work is done on it.</p>
+<h3 id="h-loggersformafamilytree-4">Loggers form a family tree</h3><p>Loggers are named like packages: <code>app.payment</code> is a child of <code>app</code>, which is a child of <code>root</code>. Two useful things follow.</p>
+<ul>
+<li>A logger with no level of its own <strong>uses its parent's</strong>.</li>
+<li>A message is also passed up to the parent's appenders, unless you switch this off (called <strong>additivity</strong>).</li>
+</ul>
+<p>So you can write everything to a file at the root, and turn on detailed debugging for the payment code only.</p>
+<h3 id="h-writingwithoutmakingcallerswait-5">Writing without making callers wait</h3><p>Writing to disk is slow compared with running code. <code>AsyncLogProcessor</code> hands each message to a <strong>single background thread</strong>. The caller returns at once.</p>
+<p>Using exactly one thread has a nice effect: messages are written in the order they were submitted.</p>
+<h3 id="h-thepriceofbeingasynchronous-6">The price of being asynchronous</h3><p>Messages wait in a queue before reaching the file. So you must call <code>shutdown()</code> before the program ends. It stops accepting new messages, waits up to two seconds for the queue to drain, then closes the appenders. The worker is a daemon thread, which means it will not keep your program alive, and anything still queued would be lost.</p>
+<p>The queue also has <strong>no size limit</strong>. If messages arrive faster than the disk can take them, memory keeps growing. A real system would cap it and choose between making callers wait or dropping low-level messages.</p>
+<h3 id="h-followingonemessage-7">Following one message</h3><ol>
+<li><code>logger.error("Payment failed")</code> is called.</li>
+<li>The logger checks that <code>ERROR</code> meets its level.</li>
+<li>It builds a <code>LogMessage</code>.</li>
+<li>The processor queues it for the logger's appenders, and the parents' too.</li>
+<li>In the background, each appender formats and writes it.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> app calls <code>error("disk full")</code> → level passes the filter → message is formatted → console and file both receive it.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
-<li>Which destinations are needed on day one?</li>
-<li>May logging ever block the caller?</li>
-<li>Is configuration per logger or global?</li>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>Writing directly from the calling thread.</li>
+<li>Mixing formatting into the destination class.</li>
+<li>Building an expensive message that will be thrown away.</li>
+<li>Letting a logging error crash the application.</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
-<li>Levels from DEBUG to FATAL with a minimum threshold</li>
-<li>Pluggable destinations and message formats</li>
-<li>Safe to call from many threads</li>
-</ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
-<li><code>LogAppender</code> and <code>LogFormatter</code> interfaces separate where a message goes from how it looks.</li>
-<li><code>AsyncLogProcessor</code> writes on an executor so callers are not held up by I/O.</li>
-<li><code>LogManager</code> keeps one <code>Logger</code> per name in a concurrent map.</li>
-</ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>What happens to queued messages on shutdown or when the queue grows without limit?</li>
-<li>Add file rotation.</li>
-</ul>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>Rotating files.</strong> An appender that starts a new file past a size or at midnight.</p>
+<p><strong>JSON output.</strong> A new formatter; nothing else changes.</p>
+<p><strong>Sending to a server.</strong> A new appender that collects messages and sends them in batches.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Why is <code>LogManager</code> a Singleton?</strong> All code should share the same loggers and the same background writer.</p>
+<p><strong>Why is the file appender <code>synchronized</code>?</strong> If more than one thread writes, lines must not mix.</p>
+<p><strong>What happens on a crash?</strong> Queued messages can be lost. If a message must survive, write it synchronously.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-levelsfilterthenoise-3">Levels filter the noise</button><button class="d3" data-jump="h-loggersformafamilytree-4">Loggers form a family tree</button><button class="d3" data-jump="h-writingwithoutmakingcallerswait-5">Writing without making callers wait</button><button class="d3" data-jump="h-thepriceofbeingasynchronous-6">The price of being asynchronous</button><button class="d3" data-jump="h-followingonemessage-7">Following one message</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-vending-machine.html"><small>← Previous</small>Vending Machine</a>
       <a class="card" href="p-traffic-signal.html"><small>Next →</small>Traffic Signal Control</a>

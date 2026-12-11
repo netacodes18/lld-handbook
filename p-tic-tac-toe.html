@@ -81,26 +81,39 @@
 <li>Stop the game on win or draw.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> X plays → O plays → ... → X completes a line → scoreboard adds a win for X.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>TicTacToeSystem</code> creates games and keeps the scoreboard.</li>
+<li><code>Game</code> runs one match: whose turn it is and what state it is in.</li>
+<li><code>Board</code> is a grid of <code>Cell</code> objects. <code>Player</code> has a <code>Symbol</code>, X or O.</li>
+<li><code>WinningStrategy</code> has separate classes for rows, columns and diagonals.</li>
+<li><code>GameState</code> classes cover in progress, won and draw.</li>
+<li><code>Scoreboard</code> listens for the result.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Checking for a winner. After each move, the game asks each winning strategy "does anyone have a full line?". If none says yes and the board is full, it is a draw. Check for a win <strong>before</strong> a draw, because the last empty square can still complete a line.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Always 3x3, or N x N?</li>
 <li>Do scores persist across games?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Validate moves and turns</li>
 <li>Detect a win or draw</li>
 <li>Keep a scoreboard</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Row, column and diagonal checks are separate <code>WinningStrategy</code> classes.</li>
 <li>Game state objects refuse moves after the end.</li>
 <li>The scoreboard observes the game.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Detect a win in constant time on a large board.</li>
-<li>Add a computer opponent.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Allowing a move on a filled cell or outside the board.</li>
+<li>Switching turns even when the move was invalid.</li>
+<li>Accepting moves after someone has already won.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Detect a win quickly on a large board?</strong> Keep a running total for each row, column and diagonal: add 1 for X and subtract 1 for O. A total of N or -N is a win, so each move needs only a few additions.</p>
+<p><strong>Add a computer player?</strong> Give players a "choose move" method. The computer can pick a random empty cell, or use minimax to play perfectly on 3x3.</p>
+<p><strong>Undo a move?</strong> Keep a stack of moves and clear the last cell.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-lru-cache.html"><small>← Previous</small>LRU Cache</a>
       <a class="card" href="p-pub-sub-system.html"><small>Next →</small>Pub Sub</a>

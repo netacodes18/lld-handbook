@@ -72,36 +72,47 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="typescript">TypeScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>A to-do tracker where tasks have owners, priorities, due dates, subtasks and a history.</p>
-<p><strong>Think of it like:</strong> a shared to-do board with sticky notes moving between columns.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Define task, user and task list.</li>
-<li>Decide which moves between columns are legal.</li>
-<li>Record each change.</li>
-<li>Add search and sorting.</li>
-</ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> create a task → assign it → start it → complete it → the log shows each step.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+    <div id="body"><div class="doc"><article class="prose"><p>A task manager is the to-do board many teams use every day. It is a good design exercise because a task collects a lot of information, moves through stages, and other parts of the system want to know when it changes.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Users create tasks with a title, description, due date and priority. Tasks can be assigned, tagged, commented on and split into subtasks. They move between to do, in progress and done. Users can search and sort, and every change is logged.</p>
+<p>Think of sticky notes on a wall, where each note remembers its own history.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
 <li>Which status changes are allowed?</li>
-<li>Can tasks nest?</li>
-<li>Are reminders in scope?</li>
+<li>Can a task have more than one assignee?</li>
+<li>Can subtasks have subtasks?</li>
+<li>What should deleting a task do to its subtasks?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
-<li>Create, assign, update and delete tasks</li>
-<li>Search and sort by priority or due date</li>
-<li>Keep an activity log</li>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p><strong><code>Task</code></strong> is the centre. <strong><code>TaskList</code></strong> groups tasks. <strong><code>User</code></strong>, <strong><code>Comment</code></strong>, <strong><code>Tag</code></strong> and <strong><code>ActivityLog</code></strong> hold related information. <strong><code>TaskManagementSystem</code></strong> is the entry point.</p>
+<h3 id="h-problem1toomanyfieldstopassin-3">Problem 1: too many fields to pass in</h3><p>A task has many values and most are optional. A constructor call like <code>new Task("Fix bug", "", null, HIGH, asha, null, null)</code> is unreadable, and swapping two arguments is an easy mistake.</p>
+<p>A <strong>Builder</strong> names each value:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-type">Task</span> <span class="hljs-variable">task</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Task</span>.TaskBuilder(<span class="hljs-string">"Fix login bug"</span>)
+        .priority(TaskPriority.HIGH)
+        .createdBy(user)
+        .build();</code></pre></div><p>Only the title is required; the rest have defaults or stay empty.</p>
+<h3 id="h-problem2noteverystatuschangemakessense-4">Problem 2: not every status change makes sense</h3><p>Instead of letting anyone set the status, the task has actions: <code>startProgress</code>, <code>completeTask</code> and <code>reopenTask</code>. The current <strong>State</strong> object decides what each does.</p>
+<div class="tablewrap"><table><thead><tr><th>Current</th><th>Start</th><th>Complete</th><th>Reopen</th></tr></thead><tbody><tr><td>To do</td><td>goes to in progress</td><td>ignored</td><td>ignored</td></tr><tr><td>In progress</td><td>ignored</td><td>goes to done</td><td>goes back to to do</td></tr></tbody></table></div><p>So a task cannot jump from "to do" straight to "done". The rule lives in the states, not in every screen that has a button.</p>
+<h3 id="h-problem3otherswanttohearaboutchanges-5">Problem 3: others want to hear about changes</h3><p>When the assignee, priority, status or comments change, the task notifies its <strong>observers</strong>. <code>ActivityLogger</code> records the change. Email alerts would be one more observer.</p>
+<h3 id="h-subtasks-6">Subtasks</h3><p>A task holds a list of tasks. Showing a task shows its children, and their children, using the same method each time. This is the <strong>Composite pattern</strong>: one item and a group are handled alike.</p>
+<h3 id="h-sortingandsearching-7">Sorting and searching</h3><p><code>searchTasks</code> finds tasks whose title or description contains the keyword, then sorts using a <code>TaskSortStrategy</code>: by due date or by priority. A new order is a new strategy.</p>
+<h3 id="h-thingsthiscodedoesnothandle-8">Things this code does not handle</h3><ul>
+<li>Deleting a task removes it from the main map, but not from any task list that holds it.</li>
+<li>Nothing stops a task being added as its own subtask, which would loop forever when displayed.</li>
+<li>A parent can be completed while subtasks are unfinished.</li>
+<li>Tags are empty (<code>null</code>) unless provided, so code using them must be careful. Starting with an empty set is safer.</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
-<li><code>TaskState</code> classes control moves between to-do, in progress and done.</li>
-<li>A builder handles the many optional fields.</li>
-<li>Sorting is a strategy, and <code>ActivityLogger</code> observes changes.</li>
+<p>These are realistic things to point out and fix.</p>
+<h3 id="h-commonmistakes-9">Common mistakes</h3><ul>
+<li>A public status setter that skips the rules.</li>
+<li>Putting logging calls in every caller instead of one observer.</li>
+<li>A <code>Subtask</code> class separate from <code>Task</code>, which then needs all the same features.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Add reminders. Who triggers them?</li>
-<li>Should completing a parent require its subtasks to be done?</li>
-</ul>
+<h3 id="h-extendingit-10">Extending it</h3><p><strong>Dependencies.</strong> Let a task wait for others, and reject links that create a cycle.</p>
+<p><strong>Recurring tasks.</strong> Create the next copy when one is completed.</p>
+<p><strong>Permissions.</strong> Check who is performing an action before the state handles it.</p>
+<h3 id="h-interviewquestions-11">Interview questions</h3><p><strong>Why is <code>getInstance</code> synchronized?</strong> It creates the object on first use, and two threads must not create two.</p>
+<p><strong>Is State too much for three statuses?</strong> Possibly. An enum with a table of allowed moves would also work. State helps once each status has its own behaviour.</p>
+<p><strong>How would search scale?</strong> Keep indexes by assignee and status, and use a search engine for text.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-problem1toomanyfieldstopassin-3">Problem 1: too many fields to pass in</button><button class="d3" data-jump="h-problem2noteverystatuschangemakessense-4">Problem 2: not every status change makes sense</button><button class="d3" data-jump="h-problem3otherswanttohearaboutchanges-5">Problem 3: others want to hear about changes</button><button class="d3" data-jump="h-subtasks-6">Subtasks</button><button class="d3" data-jump="h-sortingandsearching-7">Sorting and searching</button><button class="d3" data-jump="h-thingsthiscodedoesnothandle-8">Things this code does not handle</button><button class="d3" data-jump="h-commonmistakes-9">Common mistakes</button><button class="d3" data-jump="h-extendingit-10">Extending it</button><button class="d3" data-jump="h-interviewquestions-11">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-coffee-vending-machine.html"><small>← Previous</small>Coffee Vending Machine</a>
       <a class="card" href="p-atm.html"><small>Next →</small>ATM</a>

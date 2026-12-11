@@ -72,28 +72,44 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> pass a request along a line until someone can handle it.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>Support desk: agent, then manager, then director.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>The sender shouldn't need to know who will deal with the request.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Each handler knows the next one.</li>
-<li>It handles the request if it can.</li>
-<li>Otherwise it passes it on.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Approver</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String name; <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> limit; <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Approver next;
-    Approver(String name, <span class="hljs-type">int</span> limit, Approver next) { <span class="hljs-built_in">this</span>.name = name; <span class="hljs-built_in">this</span>.limit = limit; <span class="hljs-built_in">this</span>.next = next; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> pass a request along a line of handlers until one deals with it.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>Each handler knows the next one. It either handles the request, or does its part, and passes it on. The sender talks only to the first.</p>
+<p>Think of customer support. The assistant tries first, then a specialist, then a manager.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>One method checks login, then rate limits, then permissions, then validation. It grows long, steps cannot be reused or reordered, and each new check edits it again.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Approver</span> {
+    <span class="hljs-keyword">private</span> Approver next;
+
+    <span class="hljs-type">Approver</span> <span class="hljs-title function_">then</span><span class="hljs-params">(Approver n)</span> { next = n; <span class="hljs-keyword">return</span> n; }
+
     <span class="hljs-type">String</span> <span class="hljs-title function_">approve</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span> {
-        <span class="hljs-keyword">if</span> (amount &lt;= limit) <span class="hljs-keyword">return</span> name;
-        <span class="hljs-keyword">return</span> next == <span class="hljs-literal">null</span> ? <span class="hljs-string">"rejected"</span> : next.approve(amount);
+        <span class="hljs-keyword">if</span> (amount &lt;= limit()) <span class="hljs-keyword">return</span> name() + <span class="hljs-string">" approved"</span>;
+        <span class="hljs-keyword">if</span> (next == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">"rejected"</span>;
+        <span class="hljs-keyword">return</span> next.approve(amount);
     }
+
+    <span class="hljs-keyword">abstract</span> <span class="hljs-type">int</span> <span class="hljs-title function_">limit</span><span class="hljs-params">()</span>;
+    <span class="hljs-keyword">abstract</span> <span class="hljs-type">String</span> <span class="hljs-title function_">name</span><span class="hljs-params">()</span>;
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Approver</span> <span class="hljs-variable">chain</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Approver</span>(<span class="hljs-string">"lead"</span>, <span class="hljs-number">100</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Approver</span>(<span class="hljs-string">"manager"</span>, <span class="hljs-number">1000</span>, <span class="hljs-literal">null</span>));
-System.out.println(chain.approve(<span class="hljs-number">500</span>)); <span class="hljs-comment">// manager</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>Several handlers might apply, such as log levels or approvals.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>Decide what happens when nobody handles it.</p>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Lead</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Approver</span> {
+    <span class="hljs-type">int</span> <span class="hljs-title function_">limit</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">1000</span>; }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">name</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"Lead"</span>; }
+}
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Manager</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Approver</span> {
+    <span class="hljs-type">int</span> <span class="hljs-title function_">limit</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">10000</span>; }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">name</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"Manager"</span>; }
+}
+
+<span class="hljs-type">Approver</span> <span class="hljs-variable">chain</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Lead</span>();
+chain.then(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Manager</span>());
+System.out.println(chain.approve(<span class="hljs-number">5000</span>));   <span class="hljs-comment">// Manager approved</span></code></pre></div><h3 id="h-twostyles-3">Two styles</h3><p>In one, <strong>exactly one</strong> handler takes the request, as above. In the other, <strong>every</strong> handler does something and passes it on, as with web filters. Say which you mean.</p>
+<h3 id="h-decidewhathappensattheend-4">Decide what happens at the end</h3><p>A request nobody handles should not vanish silently. Return a clear result or end the chain with a default handler.</p>
+<h3 id="h-useitwhen-5">Use it when</h3><p>Several objects might handle a request, and the set or order changes.</p>
+<h3 id="h-tradeoffs-6">Trade-offs</h3><p>Easy to extend, but you cannot see from the sender who will respond, and long chains are harder to debug.</p>
+<h3 id="h-whereyoullseeit-7">Where you'll see it</h3><p>Servlet filters, logging levels, and on this site the ATM note dispenser and course registration rules.</p>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>How is it different from a list of rules in a loop?</strong> In a chain each link decides whether to continue. A loop over a list is a perfectly good simpler form.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-twostyles-3">Two styles</button><button class="d3" data-jump="h-decidewhathappensattheend-4">Decide what happens at the end</button><button class="d3" data-jump="h-useitwhen-5">Use it when</button><button class="d3" data-jump="h-tradeoffs-6">Trade-offs</button><button class="d3" data-jump="h-whereyoullseeit-7">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-memento.html"><small>← Previous</small>Memento</a>
       <span></span>

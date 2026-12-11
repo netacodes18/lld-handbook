@@ -72,30 +72,40 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> build a complicated object one clear step at a time.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>Ordering a sandwich: bread, then filling, then sauce, then "done".</p>
-<h3 id="h-theproblem-1">The problem</h3><p><code>new Pizza("large", true, false, true)</code> is impossible to read.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>A builder object collects the choices.</li>
-<li>Each method returns the builder so calls chain.</li>
-<li><code>build()</code> creates the final object.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Pizza</span> {
-    <span class="hljs-keyword">final</span> String description;
-    <span class="hljs-type">private</span> <span class="hljs-title function_">Pizza</span><span class="hljs-params">(String d)</span> { description = d; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> assemble a complicated object step by step, naming each part as you go.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>A Builder is a helper object that collects settings one at a time and then produces the finished object.</p>
+<p>Think of ordering a sandwich at a counter. You name the bread, then the filling, then extras, skipping what you do not want. At the end you receive one sandwich.</p>
+<h3 id="h-theproblem-1">The problem</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">new</span> <span class="hljs-title class_">Pizza</span>(<span class="hljs-string">"large"</span>, <span class="hljs-literal">true</span>, <span class="hljs-literal">false</span>, <span class="hljs-literal">true</span>, <span class="hljs-literal">false</span>, <span class="hljs-literal">null</span>);</code></pre></div><p>What does each <code>true</code> mean? With optional values you also end up with many constructors, each a little different, and swapping two arguments of the same type compiles happily.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Pizza</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String size;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">boolean</span> cheese, olives;
+
+    <span class="hljs-type">private</span> <span class="hljs-title function_">Pizza</span><span class="hljs-params">(Builder b)</span> { size = b.size; cheese = b.cheese; olives = b.olives; }
+
     <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Builder</span> {
-        <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-variable">text</span> <span class="hljs-operator">=</span> <span class="hljs-string">"pizza"</span>;
-        <span class="hljs-type">Builder</span> <span class="hljs-title function_">size</span><span class="hljs-params">(String s)</span> { text = s + <span class="hljs-string">" "</span> + text; <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>; }
-        <span class="hljs-type">Builder</span> <span class="hljs-title function_">topping</span><span class="hljs-params">(String t)</span> { text += <span class="hljs-string">" + "</span> + t; <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>; }
-        <span class="hljs-type">Pizza</span> <span class="hljs-title function_">build</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Pizza</span>(text); }
+        <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String size;          <span class="hljs-comment">// required</span>
+        <span class="hljs-keyword">private</span> <span class="hljs-type">boolean</span> cheese, olives;     <span class="hljs-comment">// optional</span>
+
+        Builder(String size) { <span class="hljs-built_in">this</span>.size = size; }
+        <span class="hljs-type">Builder</span> <span class="hljs-title function_">cheese</span><span class="hljs-params">()</span> { cheese = <span class="hljs-literal">true</span>; <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>; }
+        <span class="hljs-type">Builder</span> <span class="hljs-title function_">olives</span><span class="hljs-params">()</span> { olives = <span class="hljs-literal">true</span>; <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>; }
+        <span class="hljs-type">Pizza</span> <span class="hljs-title function_">build</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Pizza</span>(<span class="hljs-built_in">this</span>); }
     }
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Pizza</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Pizza</span>.Builder().size(<span class="hljs-string">"large"</span>).topping(<span class="hljs-string">"olives"</span>).build();
-System.out.println(p.description);</code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>There are many optional settings.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>For two or three fields, a normal constructor is simpler.</p>
+
+<span class="hljs-type">Pizza</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Pizza</span>.Builder(<span class="hljs-string">"large"</span>).cheese().olives().build();</code></pre></div><p>Each method returns the builder, so calls chain and read like a sentence.</p>
+<h3 id="h-whyitisworthit-3">Why it is worth it</h3><ul>
+<li>Required values go in the builder's constructor; optional ones are methods.</li>
+<li><code>build()</code> is one place to check that the combination makes sense.</li>
+<li>The finished object can be <strong>immutable</strong>, with all fields <code>final</code>, because nothing needs to be set afterwards.</li>
+</ul>
+<h3 id="h-useitwhen-4">Use it when</h3><p>There are many parameters, several optional, or creation needs validation.</p>
+<h3 id="h-donotuseitwhen-5">Do not use it when</h3><p>An object has two or three required fields. A constructor or a <code>record</code> is shorter and clearer.</p>
+<h3 id="h-whereyoullseeit-6">Where you'll see it</h3><p><code>StringBuilder</code>, <code>HttpRequest.newBuilder()</code> and many configuration objects. On this site, tasks, trips and orders are built this way.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>How is it different from a factory?</strong> A factory chooses <strong>which</strong> class to make. A builder controls <strong>how</strong> one object is put together.</p>
+<p><strong>Is a builder thread safe?</strong> Usually not, and it should not be shared. The built object can be.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-whyitisworthit-3">Why it is worth it</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-donotuseitwhen-5">Do not use it when</button><button class="d3" data-jump="h-whereyoullseeit-6">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-abstract-factory.html"><small>← Previous</small>Abstract Factory</a>
       <a class="card" href="dp-prototype.html"><small>Next →</small>Prototype</a>

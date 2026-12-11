@@ -72,26 +72,70 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="rust">Rust</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a new class takes what another has and adds or changes things.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A smartphone is a phone, with extra abilities.</p>
-<h3 id="h-keyideas-1">Key ideas</h3><ul>
-<li>Use it only for a true "is a" relationship.</li>
-<li>The child can <strong>override</strong> methods.</li>
-<li><code>super</code> calls the parent's version.</li>
-</ul>
-<h3 id="h-example-2">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Animal</span> {
-    <span class="hljs-type">String</span> <span class="hljs-title function_">eat</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"eating"</span>; }
-    <span class="hljs-type">String</span> <span class="hljs-title function_">sound</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"..."</span>; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a class can be built on another, receiving what it has and adding or changing the rest.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of <strong>phones</strong>. Every smartphone can make a call, because it is still a phone. It then adds things of its own, such as a camera and apps.</p>
+<p>The newer thing does not reinvent calling. It receives it and builds on top.</p>
+<p><strong>Remember:</strong> use it only when one thing truly <strong>is a</strong> kind of the other.</p>
+</blockquote>
+<h3 id="h-whatisit-0">What is it?</h3><p>When several classes are truly kinds of the same thing, the common parts can be written once in a <strong>parent</strong> class. <strong>Child</strong> classes inherit them and add their own.</p>
+<p>Think of vehicles. Every vehicle has a number plate and can be parked. A truck is a vehicle that also has a cargo capacity.</p>
+<h3 id="h-incode-1">In code</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Employee</span> {
+    <span class="hljs-keyword">protected</span> <span class="hljs-keyword">final</span> String name;
+    <span class="hljs-keyword">protected</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> salary;
+
+    Employee(String name, <span class="hljs-type">int</span> salary) { <span class="hljs-built_in">this</span>.name = name; <span class="hljs-built_in">this</span>.salary = salary; }
+
+    <span class="hljs-type">int</span> <span class="hljs-title function_">monthlyPay</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> salary; }
 }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Manager</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Employee</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> allowance;
+
+    Manager(String name, <span class="hljs-type">int</span> salary, <span class="hljs-type">int</span> allowance) {
+        <span class="hljs-built_in">super</span>(name, salary);          <span class="hljs-comment">// set up the parent part</span>
+        <span class="hljs-built_in">this</span>.allowance = allowance;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-type">int</span> <span class="hljs-title function_">monthlyPay</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-built_in">super</span>.monthlyPay() + allowance; }
+}</code></pre></div><p><code>Manager</code> reuses the name and salary, and <strong>overrides</strong> how pay is calculated. <code>super</code> reaches the parent's version.</p>
+<h3 id="h-theisatest-2">The "is a" test</h3><p>Use inheritance only when you can honestly say the child <strong>is a</strong> parent, and the child works everywhere the parent does. A manager is an employee. A stack is not really a list, even though Java's old <code>Stack</code> class extends one, which lets people insert in the middle of a stack.</p>
+<h3 id="h-thefragileparent-3">The fragile parent</h3><p>Children depend on how the parent behaves inside. Changing the parent can break classes you forgot existed. Deep chains make this worse: to understand one method you may have to read five classes.</p>
+<h3 id="h-compositionisoftenbetter-4">Composition is often better</h3><p>Suppose employees can also be contractors or part time. Subclasses for every combination of role and contract multiply quickly. Instead, <strong>give</strong> the employee objects that supply the varying behaviour:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Employee</span> {
+    <span class="hljs-keyword">private</span> PayPolicy payPolicy;   <span class="hljs-comment">// can even change at run time</span>
+}</code></pre></div><p>This is what "favour composition over inheritance" means.</p>
+<h3 id="h-explainedfromzero-5">Explained from zero</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Animal</span> {
+    String name;
+    Animal(String name) { <span class="hljs-built_in">this</span>.name = name; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">eat</span><span class="hljs-params">()</span>   { System.out.println(name + <span class="hljs-string">" is eating"</span>); }
+    <span class="hljs-type">void</span> <span class="hljs-title function_">sound</span><span class="hljs-params">()</span> { System.out.println(<span class="hljs-string">"..."</span>); }
+}
+
 <span class="hljs-keyword">class</span> <span class="hljs-title class_">Cat</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Animal</span> {
-    <span class="hljs-meta">@Override</span> <span class="hljs-type">String</span> <span class="hljs-title function_">sound</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">"meow"</span>; }
+    Cat(String name) { <span class="hljs-built_in">super</span>(name); }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">sound</span><span class="hljs-params">()</span> { System.out.println(<span class="hljs-string">"Meow"</span>); }    <span class="hljs-comment">// changed</span>
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Cat</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cat</span>();
-System.out.println(c.eat() + <span class="hljs-string">" "</span> + c.sound());</code></pre></div><h3 id="h-commonmistake-3">Common mistake</h3><p>Inheriting just to reuse code. Holding the other object as a field is often better.</p>
-<h3 id="h-checkyourself-4">Check yourself</h3><p>Is a <code>Stack</code> really a kind of <code>List</code>?</p>
+
+<span class="hljs-type">Cat</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cat</span>(<span class="hljs-string">"Mini"</span>);
+c.eat();     <span class="hljs-comment">// Mini is eating   (inherited, not rewritten)</span>
+c.sound();   <span class="hljs-comment">// Meow             (overridden)</span></code></pre></div><p>The word <code>extends</code> creates the link. The cat gets <code>eat</code> for free and replaces only what is different about it.</p>
+<h3 id="h-tryityourself-6">Try it yourself</h3><p>Create a <code>Shape</code> class with a name, then <code>Rectangle</code> and <code>Circle</code> children that each calculate their own area.</p>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Inheriting only to reuse a few lines of code.</li>
+<li>Overriding a method to throw "not supported".</li>
+<li>Making fields <code>protected</code> and letting children change them freely.</li>
+</ul>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>Why does Java not allow multiple class inheritance?</strong> Two parents could supply conflicting versions of the same method.</p>
+<p><strong>What does <code>final</code> on a class do?</strong> It cannot be extended.</p>
+<p><strong>Are constructors inherited?</strong> No. A child calls one with <code>super</code>.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-keyideas-1">Key ideas</button><button class="d3" data-jump="h-example-2">Example</button><button class="d3" data-jump="h-commonmistake-3">Common mistake</button><button class="d3" data-jump="h-checkyourself-4">Check yourself</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-incode-1">In code</button><button class="d3" data-jump="h-theisatest-2">The "is a" test</button><button class="d3" data-jump="h-thefragileparent-3">The fragile parent</button><button class="d3" data-jump="h-compositionisoftenbetter-4">Composition is often better</button><button class="d3" data-jump="h-explainedfromzero-5">Explained from zero</button><button class="d3" data-jump="h-tryityourself-6">Try it yourself</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="oop-abstraction.html"><small>← Previous</small>Abstraction</a>
       <a class="card" href="oop-polymorphism.html"><small>Next →</small>Polymorphism</a>

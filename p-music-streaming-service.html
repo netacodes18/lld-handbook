@@ -81,26 +81,38 @@
 <li>Apply free or premium behaviour.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> load a playlist → play → pause → next track.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Song</code>, <code>Album</code> and <code>Playlist</code> are all <code>Playable</code>. <code>Artist</code> releases albums.</li>
+<li><code>Player</code> has states: playing, paused, stopped. Buttons are commands.</li>
+<li>Playback strategies differ for free and premium users.</li>
+<li>Followers are notified of new releases.</li>
+<li>A recommendation strategy suggests songs by genre.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>You can press play on a song, an album or a playlist. Because all three are <code>Playable</code> and can hand over a list of tracks, the player does not care which it received.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>What differs between tiers?</li>
 <li>Are recommendations in scope?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Songs, albums, artists, playlists</li>
 <li>Play, pause, next</li>
 <li>Follow artists</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li><code>Playable</code> lets a song, album or playlist be queued the same way.</li>
 <li>Player states plus commands drive controls.</li>
 <li>Tier behaviour and recommendations are strategies.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Add shuffle and repeat.</li>
-<li>How would offline downloads expire?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Separate play methods for each content type.</li>
+<li><code>if (premium)</code> scattered everywhere instead of one strategy.</li>
+<li>Not handling "next" at the end of the queue.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Shuffle and repeat?</strong> A strategy that decides the next track.</p>
+<p><strong>Offline downloads?</strong> A premium-only feature that checks the subscription periodically.</p>
+<p><strong>Many devices?</strong> Keep playback state on the server and allow one active device.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-online-stock-brokerage-system.html"><small>← Previous</small>Online Stock Brokerage</a>
       <a class="card" href="p-food-delivery-service.html"><small>Next →</small>Online Food Delivery</a>

@@ -72,26 +72,34 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a translator that makes one interface fit another.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A travel plug adapter: your charger stays the same, the socket stays the same.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>A library gives you Fahrenheit, but your app expects Celsius.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Keep the interface your code wants.</li>
-<li>Write a class that implements it.</li>
-<li>Inside, call the other object and convert.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">UsSensor</span> { <span class="hljs-type">double</span> <span class="hljs-title function_">fahrenheit</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">212</span>; } }
-<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Thermometer</span> { <span class="hljs-type">double</span> <span class="hljs-title function_">celsius</span><span class="hljs-params">()</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">SensorAdapter</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Thermometer</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">UsSensor</span> <span class="hljs-variable">sensor</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">UsSensor</span>();
-    <span class="hljs-keyword">public</span> <span class="hljs-type">double</span> <span class="hljs-title function_">celsius</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> (sensor.fahrenheit() - <span class="hljs-number">32</span>) * <span class="hljs-number">5</span> / <span class="hljs-number">9</span>; }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a translator that lets two things with different interfaces work together.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>You have code expecting one shape and a useful class with another. An Adapter sits between them, implements what you expect, and passes calls on in the form the other class understands.</p>
+<p>Think of a travel plug adapter. Neither your charger nor the foreign socket changes.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>Your app uses a <code>PaymentGateway</code> with <code>pay(int dollars)</code>. A new provider's library offers <code>makeCharge(long cents, String currency)</code>. You cannot edit their library, and you do not want its method names spread through your code.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">PaymentGateway</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> dollars)</span>; }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">FastPayLibrary</span> {                       <span class="hljs-comment">// not yours</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">makeCharge</span><span class="hljs-params">(<span class="hljs-type">long</span> cents, String currency)</span> { }
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Thermometer</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SensorAdapter</span>();
-System.out.println(t.celsius()); <span class="hljs-comment">// 100.0</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>You can't change the other class, such as third-party code.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>If you own both sides, just fix the interface.</p>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">FastPayAdapter</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PaymentGateway</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">FastPayLibrary</span> <span class="hljs-variable">library</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">FastPayLibrary</span>();
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">pay</span><span class="hljs-params">(<span class="hljs-type">int</span> dollars)</span> {
+        library.makeCharge(dollars * <span class="hljs-number">100L</span>, <span class="hljs-string">"USD"</span>);
+    }
+}</code></pre></div><p>The rest of your program still sees a <code>PaymentGateway</code>. If you drop that provider, you delete one class.</p>
+<h3 id="h-whatbelongsinanadapter-3">What belongs in an adapter</h3><p>Translation only: renaming methods, converting units and types, and turning their errors into yours. Business rules do not belong here, or they will be lost when the provider changes.</p>
+<h3 id="h-twostyles-4">Two styles</h3><p>An <strong>object adapter</strong> holds the other object, as above. A <strong>class adapter</strong> inherits from it. Holding is more flexible and works even if the class is <code>final</code> elsewhere in a hierarchy you cannot use.</p>
+<h3 id="h-useitwhen-5">Use it when</h3><ul>
+<li>Integrating a third-party or old class.</li>
+<li>Several providers should look the same to your code.</li>
+</ul>
+<h3 id="h-whereyoullseeit-6">Where you'll see it</h3><p><code>Arrays.asList</code> makes an array look like a list, and <code>InputStreamReader</code> turns a stream of bytes into a stream of characters.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>Adapter or Facade?</strong> An adapter matches an expected interface; a facade invents a simpler one.</p>
+<p><strong>Adapter or Decorator?</strong> An adapter changes the interface; a decorator keeps it and adds behaviour.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-whatbelongsinanadapter-3">What belongs in an adapter</button><button class="d3" data-jump="h-twostyles-4">Two styles</button><button class="d3" data-jump="h-useitwhen-5">Use it when</button><button class="d3" data-jump="h-whereyoullseeit-6">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-prototype.html"><small>← Previous</small>Prototype</a>
       <a class="card" href="dp-bridge.html"><small>Next →</small>Bridge</a>

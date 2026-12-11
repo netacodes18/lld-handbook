@@ -81,25 +81,36 @@
 <li>Waitlist when full.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> prerequisite passes → no clash → class is full → student joins the waitlist.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Course</code> is the subject; <code>CourseOffering</code> is one scheduled class of it, with capacity and time.</li>
+<li><code>Student</code> and <code>Professor</code> are the people.</li>
+<li>Rule handlers check prerequisites, schedule clashes and capacity.</li>
+<li><code>WaitlistManager</code> acts when a seat opens.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Registration has several rules, and colleges add more. Each rule is a link in a chain: it either rejects the request or passes it on. A new rule is a new link. The final capacity check and enrolment must be locked together.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Which rules block enrolment?</li>
 <li>Does the waitlist enrol automatically?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Check capacity, prerequisites and timetable clashes</li>
 <li>Register and drop</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Each rule is a handler in a Chain of Responsibility.</li>
 <li><code>WaitlistManager</code> observes offerings for freed seats.</li>
 <li><code>Course</code> is separate from a scheduled <code>CourseOffering</code>.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Two students take the last seat. Where is the lock?</li>
-<li>Add a credit limit rule.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>One long method full of <code>if</code>s.</li>
+<li>Confusing a course with its offering.</li>
+<li>Not giving the dropped seat to the waitlist.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Registration day rush?</strong> Lock per offering, and queue requests.</p>
+<p><strong>Priority for final-year students?</strong> Order the waitlist by priority, then by time.</p>
+<p><strong>Credit limits?</strong> Add one more rule handler.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-ride-sharing-service.html"><small>← Previous</small>Ride-Sharing</a>
       <a class="card" href="p-movie-ticket-booking-system.html"><small>Next →</small>Movie Ticket Booking</a>

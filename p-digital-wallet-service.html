@@ -81,26 +81,37 @@
 <li>Convert currency where they differ.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> Asha sends 10 USD → her balance drops → it is converted → Ben's EUR balance rises → both histories record it.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>DigitalWallet</code> creates users and accounts and transfers money.</li>
+<li><code>Account</code> has a balance, a currency and a list of transactions.</li>
+<li><code>PaymentMethod</code> covers credit cards and bank accounts.</li>
+<li><code>CurrencyConverter</code> converts between currencies.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A transfer is two changes: take from one account, add to another. Both must happen or neither. And if A pays B while B pays A, each thread can lock one account and wait forever for the other. This is <strong>deadlock</strong>. Always lock accounts in the same order, for example by account ID.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Who sets exchange rates, and when?</li>
 <li>Do transfers need to be reversible?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Create users, accounts and payment methods</li>
 <li>Transfer funds with a transaction history</li>
 <li>Reject overdrafts</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Money uses <code>BigDecimal</code>, never floating point.</li>
 <li><code>transferFunds</code> is synchronized so debit and credit happen together.</li>
 <li><code>PaymentMethod</code> is extended by card and bank account.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>One global lock is slow. Lock two accounts without deadlocking.</li>
-<li>Make a repeated request charge only once.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Using floating point for money. Use <code>BigDecimal</code> or whole minor units.</li>
+<li>Checking the balance outside the lock.</li>
+<li>Changing a balance without recording a transaction.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>The same request sent twice?</strong> Give each transfer a unique ID and refuse to run one already done.</p>
+<p><strong>Daily limits?</strong> Add up today's outgoing transactions inside the same lock.</p>
+<p><strong>Exchange rates changing?</strong> Record the rate used on each transaction.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-hotel-management-system.html"><small>← Previous</small>Hotel Management</a>
       <a class="card" href="p-airline-management-system.html"><small>Next →</small>Airline Management</a>

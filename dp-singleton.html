@@ -72,26 +72,104 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> there is only ever one of this thing, and everyone uses that same one.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A school has one principal. Whoever asks for "the principal" gets the same person.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>If every part of your app creates its own settings object, they can disagree with each other.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Make the constructor private, so nobody else can call <code>new</code>.</li>
-<li>Keep the single instance inside the class.</li>
-<li>Hand it out through one method.</li>
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a class that only ever has one object, and gives everyone the same one.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>Normally every time you write <code>new</code>, you get a fresh object. Create ten <code>User</code> objects and you have ten different users. That is usually what you want.</p>
+<p>Some things are different. Your app should have <strong>one</strong> set of settings, <strong>one</strong> logger writing to the log file, <strong>one</strong> pool of database connections. A Singleton is a class built so that a second object cannot be made. Whoever asks gets the object that already exists.</p>
+<p>So a Singleton promises two things:</p>
+<ol>
+<li>There is only one instance.</li>
+<li>There is one well-known way to reach it.</li>
 </ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Settings</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Settings</span> <span class="hljs-variable">INSTANCE</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();
-    <span class="hljs-type">private</span> <span class="hljs-title function_">Settings</span><span class="hljs-params">()</span> {}
-    <span class="hljs-keyword">static</span> <span class="hljs-type">Settings</span> <span class="hljs-title function_">get</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> INSTANCE; }
+<h3 id="h-thinkofitlike-1">Think of it like</h3><p>A school has one principal. A teacher, a student and a parent can each ask for "the principal", and they all reach the same person. Nobody can create their own private principal. And if one of them tells the principal something, the principal still knows it when the next person walks in.</p>
+<h3 id="h-theproblemitsolves-2">The problem it solves</h3><p>Imagine an app where the user can switch to dark mode, and settings are created wherever they are needed:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Settings</span> {
+    <span class="hljs-type">String</span> <span class="hljs-variable">theme</span> <span class="hljs-operator">=</span> <span class="hljs-string">"light"</span>;
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Settings</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> Settings.get();
-<span class="hljs-type">Settings</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> Settings.get();
-System.out.println(a == b); <span class="hljs-comment">// true</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>A shared thing must not be duplicated, such as configuration or a connection pool.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>It is a global variable in disguise and makes testing harder. Often you can create one object and pass it where needed.</p>
+
+<span class="hljs-type">Settings</span> <span class="hljs-variable">inSettingsScreen</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();
+inSettingsScreen.theme = <span class="hljs-string">"dark"</span>;          <span class="hljs-comment">// user picks dark mode</span>
+
+<span class="hljs-type">Settings</span> <span class="hljs-variable">inHomeScreen</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();
+System.out.println(inHomeScreen.theme);   <span class="hljs-comment">// light</span></code></pre></div><p>The user chose dark mode, but the home screen still shows light. Nothing is broken in the usual sense. There are simply <strong>two copies of the truth</strong>, and they disagree. Creating extra copies can also be wasteful, for example when each one reads a file or opens connections.</p>
+<h3 id="h-buildingitstepbystep-3">Building it step by step</h3><p><strong>Step 1: stop others from creating it.</strong> A private constructor means <code>new Settings()</code> no longer compiles outside the class.</p>
+<p><strong>Step 2: keep the one object inside the class.</strong> A <code>static</code> field belongs to the class itself, so there is only one of it.</p>
+<p><strong>Step 3: hand it out through a method.</strong> A <code>static</code> method can be called without having an object first.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Settings</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Settings</span> <span class="hljs-variable">INSTANCE</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();  <span class="hljs-comment">// step 2</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-variable">theme</span> <span class="hljs-operator">=</span> <span class="hljs-string">"light"</span>;
+
+    <span class="hljs-type">private</span> <span class="hljs-title function_">Settings</span><span class="hljs-params">()</span> {}                                     <span class="hljs-comment">// step 1</span>
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Settings</span> <span class="hljs-title function_">get</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> INSTANCE; }                <span class="hljs-comment">// step 3</span>
+
+    <span class="hljs-type">String</span> <span class="hljs-title function_">theme</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> theme; }
+    <span class="hljs-type">void</span> <span class="hljs-title function_">setTheme</span><span class="hljs-params">(String t)</span> { theme = t; }
+}</code></pre></div><p>Now the earlier problem disappears:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs">Settings.get().setTheme(<span class="hljs-string">"dark"</span>);              <span class="hljs-comment">// settings screen</span>
+System.out.println(Settings.get().theme());   <span class="hljs-comment">// dark, on the home screen</span>
+System.out.println(Settings.get() == Settings.get()); <span class="hljs-comment">// true</span></code></pre></div><h3 id="h-thedifferentwaystowriteit-4">The different ways to write it</h3><p>The code tabs show several versions. They differ in <strong>when</strong> the object is created and <strong>whether it is safe</strong> when many threads run at once. A thread is one line of work; a program can run many at the same time.</p>
+<h4 id="h-1eagercreateitstraightaway-5">1. Eager: create it straight away</h4><p>This is the version above. The object is made when Java loads the class. It is short and thread safe. The only downside is that it may be created before you really need it.</p>
+<h4 id="h-2lazycreateitonfirstuse-6">2. Lazy: create it on first use</h4><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> Settings instance;
+
+<span class="hljs-keyword">static</span> <span class="hljs-type">Settings</span> <span class="hljs-title function_">get</span><span class="hljs-params">()</span> {
+    <span class="hljs-keyword">if</span> (instance == <span class="hljs-literal">null</span>) {
+        instance = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();
+    }
+    <span class="hljs-keyword">return</span> instance;
+}</code></pre></div><p>This looks fine, and with one thread it is. With two threads it can go wrong:</p>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Thread A</th><th>Thread B</th></tr></thead><tbody><tr><td>1</td><td>checks: instance is null</td><td></td></tr><tr><td>2</td><td></td><td>checks: instance is still null</td></tr><tr><td>3</td><td>creates an object</td><td></td></tr><tr><td>4</td><td></td><td>creates <strong>another</strong> object</td></tr></tbody></table></div><p>Both passed the check before either had created anything. Now there are two "singletons". This kind of bug is called a <strong>race condition</strong>, and it is hard to catch because it only happens sometimes.</p>
+<h4 id="h-3synchronizedonethreadatatime-7">3. Synchronized: one thread at a time</h4><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">static</span> <span class="hljs-keyword">synchronized</span> <span class="hljs-type">Settings</span> <span class="hljs-title function_">get</span><span class="hljs-params">()</span> {
+    <span class="hljs-keyword">if</span> (instance == <span class="hljs-literal">null</span>) instance = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();
+    <span class="hljs-keyword">return</span> instance;
+}</code></pre></div><p><code>synchronized</code> lets only one thread into the method at once, so the race is gone. The cost: every later call also waits its turn, although the object already exists.</p>
+<h4 id="h-4doublecheckedlockinglockonlythefirsttime-8">4. Double-checked locking: lock only the first time</h4><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">volatile</span> Settings instance;
+
+<span class="hljs-keyword">static</span> <span class="hljs-type">Settings</span> <span class="hljs-title function_">get</span><span class="hljs-params">()</span> {
+    <span class="hljs-keyword">if</span> (instance == <span class="hljs-literal">null</span>) {                  <span class="hljs-comment">// quick check, no lock</span>
+        <span class="hljs-keyword">synchronized</span> (Settings.class) {
+            <span class="hljs-keyword">if</span> (instance == <span class="hljs-literal">null</span>) {          <span class="hljs-comment">// check again inside</span>
+                instance = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();
+            }
+        }
+    }
+    <span class="hljs-keyword">return</span> instance;
+}</code></pre></div><p>The first check skips the lock once the object exists. The second is needed because another thread may have created it while you were waiting for the lock. <code>volatile</code> makes sure no thread sees a half-built object. Leaving it out is a classic mistake.</p>
+<h4 id="h-5holderclasslazyandsimple-9">5. Holder class: lazy and simple</h4><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Settings</span> {
+    <span class="hljs-type">private</span> <span class="hljs-title function_">Settings</span><span class="hljs-params">()</span> {}
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Holder</span> {
+        <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Settings</span> <span class="hljs-variable">INSTANCE</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Settings</span>();
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Settings</span> <span class="hljs-title function_">get</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> Holder.INSTANCE; }
+}</code></pre></div><p>Java loads <code>Holder</code> only when <code>get()</code> is first called, and class loading is already thread safe. You get lazy creation with no locks to write. This is often called the Bill Pugh singleton.</p>
+<h4 id="h-6enumtheshortest-10">6. Enum: the shortest</h4><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">enum</span> <span class="hljs-title class_">Settings</span> {
+    INSTANCE;
+    <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-variable">theme</span> <span class="hljs-operator">=</span> <span class="hljs-string">"light"</span>;
+}</code></pre></div><p>Java guarantees one instance of each enum value. It also stays single when saved and reloaded (serialization), and reflection cannot create a second one.</p>
+<h4 id="h-whichoneshouldyoupick-11">Which one should you pick?</h4><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Choose</th></tr></thead><tbody><tr><td>Cheap to create, always used</td><td>Eager</td></tr><tr><td>Expensive and maybe never used</td><td>Holder class</td></tr><tr><td>Needs to survive serialization</td><td>Enum</td></tr><tr><td>Interviewer asks about locking</td><td>Double-checked locking</td></tr></tbody></table></div><h3 id="h-useitwhen-12">Use it when</h3><ul>
+<li>Having two of the thing would cause wrong results, such as two settings objects.</li>
+<li>Creating it is expensive and everyone can share it, such as a connection pool.</li>
+<li>It stands for something that really is single, such as the printer queue of one machine.</li>
+</ul>
+<p>Do <strong>not</strong> use it just because it is convenient to reach an object from anywhere.</p>
+<h3 id="h-watchout-13">Watch out</h3><p><strong>It is a global variable in disguise.</strong> Any code can use it, and you cannot tell from a method's signature that it does.</p>
+<p><strong>Testing gets harder.</strong> The object lives on between tests, so one test's changes can break the next.</p>
+<p><strong>There is a gentler option.</strong> Create one object when the app starts and pass it to whoever needs it:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">HomeScreen</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Settings settings;
+    HomeScreen(Settings settings) { <span class="hljs-built_in">this</span>.settings = settings; }
+}</code></pre></div><p>You still have one object, but the dependency is visible and a test can pass in a fake. This is called <strong>dependency injection</strong>, and frameworks such as Spring do it for you.</p>
+<h3 id="h-whereyoullseeit-14">Where you'll see it</h3><p>Java's <code>Runtime.getRuntime()</code> is a real Singleton. Loggers, configuration objects, caches and connection pools are often written this way. In the design problems on this site, classes such as <code>ParkingLot</code> offer <code>getInstance()</code> for the same reason.</p>
+<h3 id="h-interviewquestions-15">Interview questions</h3><p><strong>Why is the constructor private?</strong> So that no code outside the class can create another object.</p>
+<p><strong>Is the lazy version thread safe?</strong> No. Two threads can both see <code>null</code> and each create an object.</p>
+<p><strong>Why check for null twice?</strong> The first check avoids locking every time. The second stops a waiting thread from creating a second object.</p>
+<p><strong>Why <code>volatile</code>?</strong> Without it, a thread may see the reference before the object is fully set up.</p>
+<p><strong>How is it different from a class with only static methods?</strong> A Singleton is a real object. It can implement an interface and be passed around. A static utility class cannot.</p>
+<p><strong>Is one per program or one per server?</strong> One per running Java application (strictly, per class loader). Two servers have two instances.</p>
+<h3 id="h-tryityourself-16">Try it yourself</h3><p>Write a <code>TicketCounter</code> Singleton with a <code>next()</code> method that returns 1, 2, 3 and so on. Then call it from many threads. If you get repeated numbers, find out why. (Hint: making the object single does not make its methods safe.)</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-thinkofitlike-1">Think of it like</button><button class="d3" data-jump="h-theproblemitsolves-2">The problem it solves</button><button class="d3" data-jump="h-buildingitstepbystep-3">Building it step by step</button><button class="d3" data-jump="h-thedifferentwaystowriteit-4">The different ways to write it</button><button class="d3" data-jump="h-useitwhen-12">Use it when</button><button class="d3" data-jump="h-watchout-13">Watch out</button><button class="d3" data-jump="h-whereyoullseeit-14">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-15">Interview questions</button><button class="d3" data-jump="h-tryityourself-16">Try it yourself</button></aside></div></div>
     <nav class="pager">
       <span></span>
       <a class="card" href="dp-factory-method.html"><small>Next →</small>Factory Method</a>

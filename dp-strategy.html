@@ -72,27 +72,33 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> keep several ways of doing a job, and swap them freely.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>Getting to work by bus, bike or car. Same goal, different method.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>A long <code>if/else</code> that grows with every new pricing rule.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Define one interface for the job.</li>
-<li>Write one class per method.</li>
-<li>Pass in the one you want.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Discount</span> { <span class="hljs-type">int</span> <span class="hljs-title function_">apply</span><span class="hljs-params">(<span class="hljs-type">int</span> price)</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Checkout</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Discount discount;
-    Checkout(Discount discount) { <span class="hljs-built_in">this</span>.discount = discount; }
-    <span class="hljs-type">int</span> <span class="hljs-title function_">total</span><span class="hljs-params">(<span class="hljs-type">int</span> price)</span> { <span class="hljs-keyword">return</span> discount.apply(price); }
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> put each way of doing something in its own class, and plug in the one you want.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>A Strategy is an interchangeable algorithm. The main class holds one through an interface and uses it without knowing which one it is.</p>
+<p>Think of travelling to the airport. Taxi, bus and train all get you there, with different cost and speed. You pick one for today.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>A checkout calculates shipping with <code>if (type.equals("express")) ... else if ...</code>. Each new option makes the method longer and risks breaking the others.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">ShippingCost</span> { <span class="hljs-type">int</span> <span class="hljs-title function_">cost</span><span class="hljs-params">(<span class="hljs-type">int</span> weightKg)</span>; }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Standard</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">ShippingCost</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">cost</span><span class="hljs-params">(<span class="hljs-type">int</span> kg)</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">40</span> + kg * <span class="hljs-number">10</span>; }
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Discount</span> <span class="hljs-variable">none</span> <span class="hljs-operator">=</span> p -&gt; p;
-<span class="hljs-type">Discount</span> <span class="hljs-variable">sale</span> <span class="hljs-operator">=</span> p -&gt; p * <span class="hljs-number">80</span> / <span class="hljs-number">100</span>;
-System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Checkout</span>(sale).total(<span class="hljs-number">500</span>)); <span class="hljs-comment">// 400</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>You choose between algorithms at run time.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>For tiny rules a function is enough, no class hierarchy needed.</p>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Express</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">ShippingCost</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">cost</span><span class="hljs-params">(<span class="hljs-type">int</span> kg)</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">100</span> + kg * <span class="hljs-number">20</span>; }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Checkout</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ShippingCost shipping;
+    Checkout(ShippingCost shipping) { <span class="hljs-built_in">this</span>.shipping = shipping; }
+    <span class="hljs-type">int</span> <span class="hljs-title function_">total</span><span class="hljs-params">(<span class="hljs-type">int</span> goods, <span class="hljs-type">int</span> kg)</span> { <span class="hljs-keyword">return</span> goods + shipping.cost(kg); }
+}</code></pre></div><p>Each rule can be read and tested alone, and the checkout never changes.</p>
+<h3 id="h-lambdas-3">Lambdas</h3><p>When a strategy is a single method, a lambda is enough:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">new</span> <span class="hljs-title class_">Checkout</span>(kg -&gt; <span class="hljs-number">0</span>);   <span class="hljs-comment">// free shipping</span></code></pre></div><h3 id="h-whochooses-4">Who chooses?</h3><p>Something outside the strategy: a user's selection, configuration, or a factory. Keeping the choice in one place avoids rebuilding the <code>if</code> chain elsewhere.</p>
+<h3 id="h-useitwhen-5">Use it when</h3><p>There are several ways to do a job and they change or grow: pricing, sorting, matching drivers, splitting expenses.</p>
+<h3 id="h-donotuseitwhen-6">Do not use it when</h3><p>There are two fixed cases that will never change. An <code>if</code> is honest and shorter.</p>
+<h3 id="h-whereyoullseeit-7">Where you'll see it</h3><p>Java's <code>Comparator</code> is a strategy for ordering. Parking, fee and search rules on this site are strategies.</p>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>Strategy or State?</strong> You choose a strategy from outside; states switch themselves.</p>
+<p><strong>What principle does it show?</strong> Open/closed, and composition over inheritance.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-lambdas-3">Lambdas</button><button class="d3" data-jump="h-whochooses-4">Who chooses?</button><button class="d3" data-jump="h-useitwhen-5">Use it when</button><button class="d3" data-jump="h-donotuseitwhen-6">Do not use it when</button><button class="d3" data-jump="h-whereyoullseeit-7">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-observer.html"><small>← Previous</small>Observer</a>
       <a class="card" href="dp-command.html"><small>Next →</small>Command</a>

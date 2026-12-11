@@ -81,26 +81,38 @@
 <li>Notify on likes and comments.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> become friends → one posts → the other sees it, likes it → the author is notified.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>SocialNetworkFacade</code> is the simple front for users, friends and posts.</li>
+<li><code>User</code>, <code>Post</code> and <code>Comment</code> are the core. Posts and comments share liking and commenting through <code>CommentableEntity</code>.</li>
+<li>Repositories store users and posts.</li>
+<li><code>UserNotifier</code> hears about likes and comments.</li>
+<li><code>NewsFeedService</code> builds the feed using a feed strategy.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Comments can be liked and replied to, just like posts. Putting that shared behaviour in one base class avoids writing it twice, and allows replies to replies.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Friendship or one-way follow?</li>
 <li>Who can see a post?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Add friends, post, like, comment</li>
 <li>Show a newest-first feed</li>
 <li>Notify on activity</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>A facade sits over user, post and feed services.</li>
 <li>Posts and comments share a <code>CommentableEntity</code> base.</li>
 <li>Feed generation is a strategy; repositories hold data.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Add privacy settings. Where is the check made?</li>
-<li>How would a user with millions of followers affect the feed?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Adding a friend on only one side.</li>
+<li>Letting one person like a post twice.</li>
+<li>Building the whole feed from all posts every time.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Privacy settings?</strong> Give each post a visibility (public, friends, only me) and filter the feed by it.</p>
+<p><strong>Ranked feed?</strong> Add a new feed strategy that scores posts by age and activity.</p>
+<p><strong>Notifications for millions?</strong> Put them on a queue and send in the background.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-library-management-system.html"><small>← Previous</small>Library Management</a>
       <a class="card" href="p-restaurant-management-system.html"><small>Next →</small>Restaurant Management</a>

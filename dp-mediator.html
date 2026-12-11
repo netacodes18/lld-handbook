@@ -72,35 +72,40 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> objects talk through a middle person instead of to each other.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>Air traffic control: planes don't negotiate directly.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>Everything holds references to everything else.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Create one coordinator.</li>
-<li>Each object knows only the coordinator.</li>
-<li>The coordinator passes messages on.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ChatRoom</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> java.util.<span class="hljs-type">List</span>&lt;User&gt; <span class="hljs-variable">users</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.ArrayList&lt;&gt;();
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> objects talk to a coordinator in the middle, not to each other.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>Instead of every object holding references to all the others, each knows only the mediator. The mediator decides who should hear what.</p>
+<p>Think of air traffic control. Planes do not negotiate among themselves; each talks to the tower.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>In a form, ticking "same as billing address" disables fields, which changes validation, which enables a button. With each widget calling others, you get a web where nothing can be reused or understood on its own.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ChatRoom</span> {                            <span class="hljs-comment">// the mediator</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;User&gt; <span class="hljs-variable">users</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+
     <span class="hljs-type">void</span> <span class="hljs-title function_">join</span><span class="hljs-params">(User u)</span> { users.add(u); }
-    <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(User from, String text)</span> {
-        users.stream().filter(u -&gt; u != from).forEach(u -&gt; u.receive(text));
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String message, User from)</span> {
+        <span class="hljs-keyword">for</span> (User u : users) {
+            <span class="hljs-keyword">if</span> (u != from) u.receive(message);
+        }
     }
 }
+
 <span class="hljs-keyword">class</span> <span class="hljs-title class_">User</span> {
-    <span class="hljs-keyword">final</span> String name;
-    User(String name) { <span class="hljs-built_in">this</span>.name = name; }
-    <span class="hljs-type">void</span> <span class="hljs-title function_">receive</span><span class="hljs-params">(String text)</span> { System.out.println(name + <span class="hljs-string">" got "</span> + text); }
-}
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">ChatRoom</span> <span class="hljs-variable">room</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ChatRoom</span>();
-<span class="hljs-type">User</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">User</span>(<span class="hljs-string">"Asha"</span>), b = <span class="hljs-keyword">new</span> <span class="hljs-title class_">User</span>(<span class="hljs-string">"Ben"</span>);
-room.join(a);
-room.join(b);
-room.send(a, <span class="hljs-string">"hello"</span>);</code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>Many objects interact in tangled ways.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>The coordinator can become huge.</p>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatRoom room;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String name;
+
+    User(String name, ChatRoom room) {
+        <span class="hljs-built_in">this</span>.name = name; <span class="hljs-built_in">this</span>.room = room; room.join(<span class="hljs-built_in">this</span>);
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">say</span><span class="hljs-params">(String m)</span> { room.send(name + <span class="hljs-string">": "</span> + m, <span class="hljs-built_in">this</span>); }
+    <span class="hljs-type">void</span> <span class="hljs-title function_">receive</span><span class="hljs-params">(String m)</span> { System.out.println(name + <span class="hljs-string">" got "</span> + m); }
+}</code></pre></div><p>Users do not know each other exist. Rules such as muting or private messages go into the room.</p>
+<h3 id="h-whatchanges-3">What changes</h3><p>With five objects all talking to each other there can be ten connections. With a mediator there are five.</p>
+<h3 id="h-therisk-4">The risk</h3><p>All the complexity moves into the mediator. If it grows without limit it becomes a "god object". Split it by topic when that happens.</p>
+<h3 id="h-useitwhen-5">Use it when</h3><p>Many objects interact in complicated ways, and the rules of interaction change more than the objects do.</p>
+<h3 id="h-interviewquestions-6">Interview questions</h3><p><strong>Mediator or Observer?</strong> An observer broadcasts without caring who listens. A mediator knows the participants and applies rules. They are often combined.</p>
+<p><strong>Mediator or Facade?</strong> A facade simplifies access from outside; a mediator organises communication inside.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-whatchanges-3">What changes</button><button class="d3" data-jump="h-therisk-4">The risk</button><button class="d3" data-jump="h-useitwhen-5">Use it when</button><button class="d3" data-jump="h-interviewquestions-6">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-visitor.html"><small>← Previous</small>Visitor</a>
       <a class="card" href="dp-memento.html"><small>Next →</small>Memento</a>

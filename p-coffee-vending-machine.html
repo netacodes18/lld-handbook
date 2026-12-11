@@ -72,37 +72,47 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="typescript">TypeScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Brew a chosen drink with optional extras, take payment and keep an eye on ingredients.</p>
-<p><strong>Think of it like:</strong> a café machine where you pick a drink, then tick extras.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Define drinks and their ingredients.</li>
-<li>Add extras as wrappers around a drink.</li>
-<li>Track stock.</li>
-<li>Guide the user through select, pay, dispense.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A coffee machine looks like a vending machine with one important difference: it does not hand out finished items. It <strong>makes</strong> each drink from shared ingredients, and customers can customise it. That brings in several patterns, each solving a clear problem.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>A customer picks a coffee (espresso, latte or cappuccino), optionally adds toppings (extra sugar, caramel syrup), pays, and receives the drink. The machine tracks beans, milk, sugar, water and syrup, and refuses drinks it cannot make.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li>Can toppings be combined, or repeated?</li>
+<li>What happens when an ingredient runs out?</li>
+<li>Is payment before or after selection?</li>
+<li>Can the customer cancel?</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p><strong><code>CoffeeVendingMachine</code></strong> holds the current state, the chosen drink and the money inserted.</p>
+<p><strong><code>Coffee</code></strong> knows its price, its recipe (how much of each ingredient) and how it is prepared.</p>
+<p><strong><code>CoffeeFactory</code></strong> turns a <code>CoffeeType</code> into the right object, so no other class needs to know the concrete classes.</p>
+<p><strong><code>Inventory</code></strong> holds the stock of every ingredient.</p>
+<h3 id="h-problem1toppingsmultiply-3">Problem 1: toppings multiply</h3><p>With three coffees and two toppings you could write <code>LatteWithSugar</code>, <code>LatteWithCaramel</code>, <code>LatteWithSugarAndCaramel</code> and so on. Every new topping roughly doubles the list.</p>
+<p>A <strong>Decorator</strong> is a wrapper that is itself a coffee. It holds another coffee, adds its own price and ingredients, and passes everything else through.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-type">Coffee</span> <span class="hljs-variable">coffee</span> <span class="hljs-operator">=</span> CoffeeFactory.createCoffee(CoffeeType.LATTE);
+coffee = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ExtraSugarDecorator</span>(coffee);
+coffee = <span class="hljs-keyword">new</span> <span class="hljs-title class_">CaramelSyrupDecorator</span>(coffee);</code></pre></div><p>Ask the outer object for its price and it asks the one inside, all the way down to the latte, adding on the way back. A new topping is one new class.</p>
+<h3 id="h-problem2everycoffeeispreparedalmostthesameway-4">Problem 2: every coffee is prepared almost the same way</h3><p>Grind, brew, add extras, pour. <code>Coffee.prepare()</code> fixes that order, and each drink fills in only the extras step. This is the <strong>Template Method pattern</strong>: the parent owns the steps, children fill the gaps.</p>
+<h3 id="h-problem3actionsdependonthestage-5">Problem 3: actions depend on the stage</h3><p>You cannot dispense before paying. <strong>State</strong> classes handle this: ready, selecting, paid and out of ingredients. Each decides what <code>selectCoffee</code>, <code>insertMoney</code>, <code>dispenseCoffee</code> and <code>cancel</code> mean at that point.</p>
+<h3 id="h-followingoneorder-6">Following one order</h3><ol>
+<li>In the ready state, you choose a latte with caramel.</li>
+<li>The machine builds it with the factory and wraps it.</li>
+<li>You insert money until the price is covered, and the state becomes paid.</li>
+<li>On dispense, the machine checks the full recipe against stock.</li>
+<li>If anything is short, it cancels and refunds. Otherwise it deducts the ingredients, prepares the drink and gives change.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> pick latte → add caramel → pay → stock is checked and reduced → coffee is prepared → change returned.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
-<li>Which drinks and extras, and how are extras priced?</li>
-<li>What happens when one ingredient runs out?</li>
-<li>One user at a time?</li>
+<p>Because the recipe comes from the wrapped object, topping ingredients are checked too.</p>
+<h3 id="h-thingstoconsider-7">Things to consider</h3><p>Stock is checked <strong>after</strong> payment. Checking at selection time as well would be kinder, since a customer would not pay for something unavailable. The inventory's <code>deductIngredients</code> is <code>synchronized</code> and re-checks stock inside, which protects against going negative, but it returns nothing, so the caller cannot tell if it failed.</p>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>A subclass for every combination.</li>
+<li>Deducting milk, then discovering there are no beans.</li>
+<li>Letting each drink class manage stock.</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
-<li>Select a drink and extras, pay, receive coffee and change</li>
-<li>Check and deduct ingredient stock</li>
-<li>Allow cancelling</li>
-</ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
-<li>A factory creates the base drink and decorators add caramel or sugar.</li>
-<li><code>Coffee.prepare</code> is a template method: shared steps, drink-specific condiments.</li>
-<li>Machine behaviour lives in state classes.</li>
-<li><code>Inventory.deductIngredients</code> is synchronized.</li>
-</ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Checking stock and deducting it are separate calls. Is that safe?</li>
-<li>Add a low-stock alert.</li>
-</ul>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>A new drink.</strong> One class and one line in the factory.</p>
+<p><strong>Low stock alerts.</strong> Have the inventory notify an observer below a threshold.</p>
+<p><strong>Sizes.</strong> Treat size as a field that scales the recipe, not as a new class per size.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>Decorator or a list of toppings?</strong> A list is simpler if toppings only add a price and ingredients. Decorator earns its place when a topping also changes behaviour.</p>
+<p><strong>Why a factory?</strong> Selection arrives as a value such as <code>LATTE</code>; the factory is the one place that maps it to a class.</p>
+<p><strong>Why is <code>Inventory</code> shared?</strong> All drinks draw from the same physical containers.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-problem1toppingsmultiply-3">Problem 1: toppings multiply</button><button class="d3" data-jump="h-problem2everycoffeeispreparedalmostthesameway-4">Problem 2: every coffee is prepared almost the same way</button><button class="d3" data-jump="h-problem3actionsdependonthestage-5">Problem 3: actions depend on the stage</button><button class="d3" data-jump="h-followingoneorder-6">Following one order</button><button class="d3" data-jump="h-thingstoconsider-7">Things to consider</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-traffic-signal.html"><small>← Previous</small>Traffic Signal Control</a>
       <a class="card" href="p-task-management-system.html"><small>Next →</small>Task Management</a>

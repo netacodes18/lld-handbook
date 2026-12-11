@@ -81,27 +81,40 @@
 <li>Add extras and payment.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> search a deluxe double → book → check in → add breakfast → check out → pay.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>HotelManagerFacade</code> offers book, check in and check out.</li>
+<li><code>Room</code>, created by <code>RoomFactory</code>, has a type, style and state (available, occupied, maintenance).</li>
+<li><code>Booking</code> and <code>Guest</code> record who is staying and when.</li>
+<li>Breakfast and spa are decorators added on top of a basic room booking.</li>
+<li>Specification classes combine search conditions.</li>
+<li>Email and SMS notifiers hear about bookings.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Search conditions come in many mixes: free <strong>and</strong> deluxe <strong>and</strong> double. A specification is a small object that answers "does this room match?". Joining two with <code>and</code> gives a new specification, so you never write a method for each mix.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Is booking by room or by room type?</li>
 <li>Which extras can be added to a stay?</li>
 <li>Which cancellation rules apply?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Find rooms by type, style and availability</li>
 <li>Book, check in, check out and pay</li>
 <li>Notify guests</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Search criteria combine with the Specification pattern.</li>
 <li>Room states block impossible moves such as checking into a room under maintenance.</li>
 <li>Decorators add breakfast or spa charges, and a facade gives staff one entry point.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>How do date ranges fit with a single room state?</li>
-<li>Prevent two guests booking the last room.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Checking only the current room state, not the requested dates.</li>
+<li>Adding a price field for every extra instead of composing them.</li>
+<li>Double booking when two guests choose the last room.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Cancellation fees?</strong> A cancellation policy object that looks at how close the check-in date is.</p>
+<p><strong>Overbooking?</strong> Allow bookings up to a set percentage above capacity per room type, and plan for upgrades.</p>
+<p><strong>Several hotels?</strong> Add a <code>Hotel</code> that owns rooms, and search by city first.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-online-auction-system.html"><small>← Previous</small>Online Auction</a>
       <a class="card" href="p-digital-wallet-service.html"><small>Next →</small>Digital Wallet</a>

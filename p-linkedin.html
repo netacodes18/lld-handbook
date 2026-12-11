@@ -81,27 +81,39 @@
 <li>Notify on likes, comments and requests.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> Asha sends a request → Ben accepts → Ben posts → it appears in Asha's feed.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>LinkedInSystem</code> is the entry point.</li>
+<li><code>Member</code> has a <code>Profile</code> with <code>Experience</code> and <code>Education</code>.</li>
+<li><code>Connection</code> is a request between two members, with a status such as pending or accepted.</li>
+<li><code>Post</code>, <code>Comment</code> and <code>Like</code> make up activity. <code>NewsFeed</code> shows it.</li>
+<li>Separate services handle connections, the feed, notifications and search.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A connection is not just a list of friends. It has a life of its own: sent, then accepted, rejected or withdrawn. Modelling it as its own object lets you store who asked, when, and what happened.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Which features matter in this session? The full product is far too big.</li>
 <li>How is the feed ordered?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Register and build a profile</li>
 <li>Send and accept connections</li>
 <li>Post, like, comment and see a feed</li>
 <li>Search members by name</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Separate services for connections, feed, notifications and search.</li>
 <li>Posts and members use Observer for notifications.</li>
 <li>Feed ordering is a strategy, chronological here.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Messaging and job posts are not in this code. Model one of them.</li>
-<li>Would you build feeds when posting or when reading?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>One giant class that does profiles, feed, search and messaging.</li>
+<li>Allowing duplicate requests, or a request to yourself.</li>
+<li>Adding the connection on only one side.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Feed for a member with many connections?</strong> Either collect posts when the feed is opened (simple, slow to read), or push each new post into followers' feeds (fast to read, costly for popular members). Large systems mix both.</p>
+<p><strong>Mutual connections?</strong> Intersect the two members' connection sets.</p>
+<p><strong>Suggest people?</strong> Start with friends of friends, ranked by how many connections you share.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-atm.html"><small>← Previous</small>ATM</a>
       <a class="card" href="p-lru-cache.html"><small>Next →</small>LRU Cache</a>

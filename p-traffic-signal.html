@@ -72,36 +72,57 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="typescript">TypeScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Coordinate the lights at one or more intersections so crossing directions never both get green.</p>
-<p><strong>Think of it like:</strong> a police officer letting north-south go, then east-west.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Model one light with three colours.</li>
-<li>Group lights by direction pairs.</li>
-<li>Add a controller that times the changes.</li>
-<li>Make sure two crossing groups are never green together.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A traffic signal system controls the lights at road crossings. The behaviour looks simple, but it has a strict safety rule and everything happens <strong>over time</strong>, which makes it a good exercise in states and coordination.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>Each crossing has lights facing north, south, east and west. North and south get green together, then yellow, then red. Then east and west take their turn. The cycle repeats. A system manages several crossings, and a monitor is told about every change.</p>
+<h3 id="h-therulethatmustneverbreak-1">The rule that must never break</h3><p><strong>Crossing roads must not be green at the same time.</strong> Keep this in front of you while designing. If every light had its own timer, small delays could push them out of step until two conflicting lights were green. So one controller drives all four lights of a crossing, in a fixed order.</p>
+<h3 id="h-questionstoaskfirst-2">Questions to ask first</h3><ul>
+<li>How many directions, and are there turning arrows?</li>
+<li>Are the durations fixed or adjustable?</li>
+<li>Is emergency vehicle priority needed?</li>
+<li>Do crossings need to be coordinated with each other?</li>
+</ul>
+<h3 id="h-findingtheclasses-3">Finding the classes</h3><p><strong><code>TrafficLight</code></strong> is one signal facing one direction.</p>
+<p><strong><code>IntersectionController</code></strong> owns the four lights of a crossing and runs the cycle on its own thread.</p>
+<p><strong><code>TrafficControlSystem</code></strong> starts and stops all the controllers.</p>
+<p><strong><code>TrafficObserver</code></strong> and <strong><code>CentralMonitor</code></strong> receive every colour change.</p>
+<h3 id="h-twolevelsofstate-4">Two levels of state</h3><p>The design uses the <strong>State pattern</strong> twice, at different levels.</p>
+<p><strong>For one light</strong> there are <code>GreenState</code>, <code>YellowState</code> and <code>RedState</code>. Each sets the colour and says what comes next. Yellow always leads to red.</p>
+<p><strong>For the whole crossing</strong> there are <code>NorthSouthGreenState</code> and <code>EastWestGreenState</code>. Each runs one half of the cycle and then hands over to the other.</p>
+<p>Separating the two keeps each simple. A light knows the order of colours; the crossing knows who goes when.</p>
+<h3 id="h-onehalfofthecycle-5">One half of the cycle</h3><ol>
+<li>North and south turn green; east and west are set to red.</li>
+<li>Wait for the green duration.</li>
+<li>North and south turn yellow.</li>
+<li>Wait for the yellow duration.</li>
+<li>North and south turn red.</li>
+<li>Switch the crossing to the east-west state.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> north-south green → yellow → red → east-west green → repeat.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
-<li>How many approaches, and are there turn arrows?</li>
-<li>Fixed timings or sensor driven?</li>
-<li>Must emergency vehicles pre-empt the cycle?</li>
+<p>By default green lasts 5 seconds and yellow 2.</p>
+<h3 id="h-buildingacrossing-6">Building a crossing</h3><p>Crossings differ in their timings and listeners, so a <strong>Builder</strong> creates them:</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-type">IntersectionController</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IntersectionController</span>.Builder(<span class="hljs-number">1</span>)
+        .withDurations(<span class="hljs-number">6000</span>, <span class="hljs-number">2000</span>)
+        .addObserver(<span class="hljs-keyword">new</span> <span class="hljs-title class_">CentralMonitor</span>())
+        .build();</code></pre></div><p>Anything you leave out keeps its default.</p>
+<h3 id="h-thingsthiscodedoesnothandle-7">Things this code does not handle</h3><ul>
+<li>There is no <strong>all red</strong> pause between the two directions. Real junctions use one so that late vehicles can clear.</li>
+<li>There is no emergency override.</li>
+<li><code>stop()</code> sets a flag that is checked between half cycles, so stopping is not immediate.</li>
+<li>There is no safe mode, such as flashing yellow, if the controller fails.</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
-<li>Cycle green, yellow, red with configurable durations</li>
-<li>Opposite directions move together</li>
-<li>Report changes to a monitor</li>
+<h3 id="h-commonmistakes-8">Common mistakes</h3><ul>
+<li>One independent timer per light.</li>
+<li>Jumping from green to red.</li>
+<li>Hard-coding durations inside the states.</li>
+<li>Mixing display or logging code into the light.</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
-<li>Two levels of State: one for each light's colour, one for which axis has the intersection.</li>
-<li>Each <code>IntersectionController</code> runs on its own thread, built with a builder.</li>
-<li><code>CentralMonitor</code> observes changes.</li>
-</ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Emergency handling is not in this code. Where would it interrupt the cycle safely?</li>
-<li>How would you add an all-red safety gap?</li>
-</ul>
+<h3 id="h-extendingit-9">Extending it</h3><p><strong>Emergency priority.</strong> Add a crossing state that moves the other road safely to red, gives the ambulance green, then resumes.</p>
+<p><strong>Traffic-aware timing.</strong> Ask a timing strategy for the duration, using sensor counts, within a minimum and maximum.</p>
+<p><strong>Pedestrians.</strong> Add a walk phase while all vehicle lights are red.</p>
+<h3 id="h-interviewquestions-10">Interview questions</h3><p><strong>How do you guarantee safety?</strong> A single thread controls all lights of a crossing and turns one pair red before the other turns green.</p>
+<p><strong>Why observers?</strong> The monitor can be added or removed without touching the light.</p>
+<p><strong>How would you test it without waiting?</strong> Pass in very short durations, or replace <code>Thread.sleep</code> with a clock you control.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-therulethatmustneverbreak-1">The rule that must never break</button><button class="d3" data-jump="h-questionstoaskfirst-2">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-3">Finding the classes</button><button class="d3" data-jump="h-twolevelsofstate-4">Two levels of state</button><button class="d3" data-jump="h-onehalfofthecycle-5">One half of the cycle</button><button class="d3" data-jump="h-buildingacrossing-6">Building a crossing</button><button class="d3" data-jump="h-thingsthiscodedoesnothandle-7">Things this code does not handle</button><button class="d3" data-jump="h-commonmistakes-8">Common mistakes</button><button class="d3" data-jump="h-extendingit-9">Extending it</button><button class="d3" data-jump="h-interviewquestions-10">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-logging-framework.html"><small>← Previous</small>Logging Framework</a>
       <a class="card" href="p-coffee-vending-machine.html"><small>Next →</small>Coffee Vending Machine</a>

@@ -72,26 +72,36 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> one simple button in front of a complicated machine.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>"Start movie" dims lights, turns on the projector and plays the film.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>Every caller repeats the same five setup steps.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Keep the detailed classes.</li>
-<li>Add one class with simple methods.</li>
-<li>It calls the details in the right order.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Lights</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">dim</span><span class="hljs-params">()</span> { System.out.println(<span class="hljs-string">"Lights dimmed"</span>); } }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">Player</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">play</span><span class="hljs-params">()</span> { System.out.println(<span class="hljs-string">"Movie playing"</span>); } }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">HomeTheatre</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Lights</span> <span class="hljs-variable">lights</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Lights</span>();
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Player</span> <span class="hljs-variable">player</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Player</span>();
-    <span class="hljs-type">void</span> <span class="hljs-title function_">watchMovie</span><span class="hljs-params">()</span> { lights.dim(); player.play(); }
-}
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-keyword">new</span> <span class="hljs-title class_">HomeTheatre</span>().watchMovie();</code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>A subsystem is awkward to use directly.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>Don't let the facade grow into a class that does everything.</p>
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> one simple door into a complicated set of classes.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>A Facade is a class that offers a few easy methods and, behind them, coordinates many other objects in the right order.</p>
+<p>Think of a hotel reception. You say "I'd like to check out", and the receptionist deals with billing, housekeeping and the key system.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>Placing an order means checking stock, taking payment, creating a shipment and sending an email. If every screen and every API does these steps itself, one of them will eventually forget a step or get the order wrong.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">OrderFacade</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Inventory</span> <span class="hljs-variable">inventory</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Inventory</span>();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Payments</span> <span class="hljs-variable">payments</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Payments</span>();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Shipping</span> <span class="hljs-variable">shipping</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Shipping</span>();
+
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">placeOrder</span><span class="hljs-params">(Cart cart)</span> {
+        <span class="hljs-keyword">if</span> (!inventory.reserve(cart)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">if</span> (!payments.charge(cart.total())) {
+            inventory.release(cart);          <span class="hljs-comment">// undo the reservation</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        }
+        shipping.schedule(cart);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+}</code></pre></div><p>Callers write <code>facade.placeOrder(cart)</code>. The sequence, including what to undo on failure, lives in one place.</p>
+<h3 id="h-whatitisnot-3">What it is not</h3><p>A facade does not lock anyone out. Code with special needs can still use the inner classes. It also should not do the real work itself. It <strong>directs</strong> others. When it starts calculating taxes and formatting emails, it has become a giant class that does everything.</p>
+<h3 id="h-useitwhen-4">Use it when</h3><ul>
+<li>A subsystem needs several calls to do one common job.</li>
+<li>You want to hide a messy library behind your own clean methods.</li>
+<li>You want one entry point per layer of your application.</li>
+</ul>
+<h3 id="h-whereyoullseeit-5">Where you'll see it</h3><p>Service classes in web applications often act as facades. The hotel, social network and course registration problems on this site use one.</p>
+<h3 id="h-interviewquestions-6">Interview questions</h3><p><strong>Facade or Adapter?</strong> A facade simplifies; an adapter converts to an interface someone already expects.</p>
+<p><strong>Facade or Mediator?</strong> A facade is called from outside and the parts do not know about it. A mediator is known by the parts and passes messages between them.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-whatitisnot-3">What it is not</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-whereyoullseeit-5">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-6">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-decorator.html"><small>← Previous</small>Decorator</a>
       <a class="card" href="dp-flyweight.html"><small>Next →</small>Flyweight</a>

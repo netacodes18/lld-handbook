@@ -73,32 +73,32 @@
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
     <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a stand-in that controls access to the real object.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A receptionist decides whether and when you see the manager.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>Loading a large image is slow, and it may never be shown.</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>The proxy has the same interface as the real object.</li>
-<li>It does a check, caching or delay.</li>
-<li>Then it passes the call on.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Image</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span>; }
+<h3 id="h-whatisit-0">What is it?</h3><p>A Proxy has the same interface as the real thing. Callers use it as if it were the original, and it decides when and whether to pass the call on.</p>
+<p>Think of a debit card. It stands in for your bank account: it can check a PIN and a limit before any money moves.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>Some objects are expensive to create, must be protected, or live on another machine. You do not want every caller to handle that.</p>
+<h3 id="h-thesolutionloadingonlywhenneeded-2">The solution: loading only when needed</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Image</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span>; }
+
 <span class="hljs-keyword">class</span> <span class="hljs-title class_">RealImage</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Image</span> {
-    RealImage() { System.out.println(<span class="hljs-string">"Loading..."</span>); }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span> { System.out.println(<span class="hljs-string">"Showing"</span>); }
+    RealImage(String file) { <span class="hljs-comment">/* slow load from disk */</span> }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span> { <span class="hljs-comment">/* draw */</span> }
 }
+
 <span class="hljs-keyword">class</span> <span class="hljs-title class_">LazyImage</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Image</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String file;
     <span class="hljs-keyword">private</span> RealImage real;
+
+    LazyImage(String file) { <span class="hljs-built_in">this</span>.file = file; }
+
     <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span> {
-        <span class="hljs-keyword">if</span> (real == <span class="hljs-literal">null</span>) real = <span class="hljs-keyword">new</span> <span class="hljs-title class_">RealImage</span>();
+        <span class="hljs-keyword">if</span> (real == <span class="hljs-literal">null</span>) real = <span class="hljs-keyword">new</span> <span class="hljs-title class_">RealImage</span>(file);
         real.show();
     }
-}
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Image</span> <span class="hljs-variable">img</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LazyImage</span>(); <span class="hljs-comment">// nothing loaded yet</span>
-img.show();
-img.show();                  <span class="hljs-comment">// loads only once</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>You need lazy loading, caching or permission checks.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>Callers may not expect a delay behind a normal-looking call.</p>
+}</code></pre></div><p>A gallery can create a thousand <code>LazyImage</code> objects instantly and pays for loading only those actually shown. (This simple version is not thread safe.)</p>
+<h3 id="h-commonkinds-3">Common kinds</h3><div class="tablewrap"><table><thead><tr><th>Kind</th><th>What it does</th></tr></thead><tbody><tr><td>Virtual</td><td>delays creating something expensive</td></tr><tr><td>Protection</td><td>checks permission first</td></tr><tr><td>Caching</td><td>remembers earlier answers</td></tr><tr><td>Remote</td><td>makes a call to another machine look local</td></tr></tbody></table></div><h3 id="h-tradeoffs-4">Trade-offs</h3><p>Callers cannot tell a quick call from a slow one, which can surprise them. A caching proxy must know when its stored answer is out of date.</p>
+<h3 id="h-whereyoullseeit-5">Where you'll see it</h3><p>Frameworks such as Spring wrap your objects in proxies to add transactions and security, and database libraries load related records only when you touch them.</p>
+<h3 id="h-interviewquestions-6">Interview questions</h3><p><strong>Proxy or Decorator?</strong> Both wrap. A proxy controls access and often creates the real object itself; a decorator is given the object and adds features.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolutionloadingonlywhenneeded-2">The solution: loading only when needed</button><button class="d3" data-jump="h-commonkinds-3">Common kinds</button><button class="d3" data-jump="h-tradeoffs-4">Trade-offs</button><button class="d3" data-jump="h-whereyoullseeit-5">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-6">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-flyweight.html"><small>← Previous</small>Flyweight</a>
       <a class="card" href="dp-iterator.html"><small>Next →</small>Iterator</a>

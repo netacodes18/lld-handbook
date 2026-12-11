@@ -81,26 +81,38 @@
 <li>Assign a nearby free agent.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> order → restaurant confirms and cooks → agent picks it up → delivered.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Customer</code>, <code>Restaurant</code> and <code>DeliveryAgent</code> are the three parties.</li>
+<li><code>Menu</code>, <code>MenuItem</code>, <code>Order</code> and <code>OrderItem</code> describe the food.</li>
+<li>Order status runs from pending to delivered.</li>
+<li>Search strategies filter by city, dish or distance.</li>
+<li>A delivery strategy picks an agent. All parties observe the order.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>One agent must not get two orders at once. Choosing the nearest free agent and marking them busy has to be one step.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Who picks the delivery agent?</li>
 <li>Until when can an order be cancelled?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Search restaurants and menus</li>
 <li>Place and track orders</li>
 <li>Assign agents and notify everyone</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Search filters (city, menu, distance) and agent assignment are strategies.</li>
 <li>Customers, restaurants and agents observe the order.</li>
 <li>Agent availability is atomic.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Batch two orders for one agent.</li>
-<li>Which status changes should be rejected?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Allowing cancellation after cooking started with no rule about cost.</li>
+<li>Letting any party jump to any status.</li>
+<li>Mixing items from two restaurants without deciding to support it.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>No agent free?</strong> Keep the order waiting and retry when one finishes.</p>
+<p><strong>Delivery time estimate?</strong> Add cooking time to travel time.</p>
+<p><strong>Ratings?</strong> Store them per completed order, so only real customers can rate.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-music-streaming-service.html"><small>← Previous</small>Music Streaming</a>
       <a class="card" href="p-file-directory.html"><small>Next →</small>File Directory</a>

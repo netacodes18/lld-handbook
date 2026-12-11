@@ -81,25 +81,35 @@
 <li>When full, drop the item at the back.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> with room for 2 items, put A → put B → read A → put C → B is evicted, because A was used more recently.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>LRUCache</code> offers <code>get</code> and <code>put</code> and has a fixed capacity.</li>
+<li><code>Node</code> holds one key and value, with links to the previous and next node.</li>
+<li><code>DoublyLinkedList</code> keeps nodes in order of use: newest at the front, oldest at the back.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>You need two things to be fast at once: <strong>finding</strong> a key and <strong>reordering</strong> by recent use. A hash map finds quickly but has no order. A linked list has order but finds slowly. Use both: the map points from a key straight to its node, and the list can move that node to the front in one step. It must be <em>doubly</em> linked so a node can be removed without searching for its neighbour.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>What should a miss return?</li>
 <li>Is it shared between threads?</li>
 <li>Do entries expire by time as well?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li><code>get</code> and <code>put</code> in constant time</li>
 <li>Evict the least recently used entry when full</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>A hash map finds nodes and a doubly linked list keeps usage order.</li>
 <li><code>get</code>, <code>put</code> and <code>remove</code> are synchronized: simple and correct, but one lock for everything.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Reduce contention with sharding. What happens to strict LRU order?</li>
-<li>Swap in LFU eviction behind the same interface.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Not moving a node to the front on <code>get</code>. Reading counts as using.</li>
+<li>Removing the oldest node from the list but leaving its key in the map.</li>
+<li>Forgetting that updating an existing key must not evict anything.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Make it thread safe?</strong> Even <code>get</code> changes the order, so a simple read/write lock does not help much. One lock around both operations is correct; splitting the cache into several smaller ones reduces waiting.</p>
+<p><strong>Add expiry times?</strong> Store an expiry on each node and treat an expired node as missing.</p>
+<p><strong>LFU instead?</strong> Track how often each key is used, and keep a list of keys for every count so the least used is found quickly.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-linkedin.html"><small>← Previous</small>LinkedIn</a>
       <a class="card" href="p-tic-tac-toe.html"><small>Next →</small>Tic Tac Toe Game</a>

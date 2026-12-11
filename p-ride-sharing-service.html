@@ -81,26 +81,38 @@
 <li>Calculate the fare and notify both sides.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> request → driver accepts → trip starts → trip ends → fare charged.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Rider</code> and <code>Driver</code> are users; a driver has a <code>Vehicle</code> and a status.</li>
+<li><code>Trip</code> links them and moves through requested, assigned, in progress and completed.</li>
+<li><code>DriverMatchingStrategy</code> finds nearby drivers.</li>
+<li><code>PricingStrategy</code> works out the fare.</li>
+<li>Observers tell riders and drivers about changes.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Several drivers see the same request. Only the <strong>first to accept</strong> should get it, so accepting must check the trip is still unassigned in one locked step.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Does the system assign a driver, or do drivers accept?</li>
 <li>How is the fare calculated?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Register riders and drivers</li>
 <li>Request, accept, start and end a trip</li>
 <li>Notify both sides</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Trip states enforce the order of events.</li>
 <li>Driver matching and pricing are separate strategies.</li>
 <li>Riders and drivers observe the trip.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Two drivers accept at once. Who wins?</li>
-<li>How would you index driver locations?</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Letting a driver on a trip receive new requests.</li>
+<li>Allowing a trip to end before it started.</li>
+<li>Putting distance and pricing rules inside <code>Trip</code>.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Find nearby drivers quickly?</strong> Divide the map into grid cells and search only the cells around the rider.</p>
+<p><strong>Surge pricing?</strong> A pricing strategy that multiplies the fare when requests outnumber drivers.</p>
+<p><strong>Shared rides?</strong> A trip holds several riders, with a route that adds only a small detour.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-snake-and-ladder.html"><small>← Previous</small>Snake and Ladder</a>
       <a class="card" href="p-course-registration-system.html"><small>Next →</small>Course Registration</a>

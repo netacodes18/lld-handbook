@@ -72,37 +72,48 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="diagram" aria-selected="false">Class diagram</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="typescript">TypeScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p>Run a multi-floor garage: give each arriving vehicle a spot, hand out a ticket, and charge when it leaves.</p>
-<p><strong>Think of it like:</strong> a mall car park with an attendant who finds you a space and stamps a ticket.</p>
-<h3 id="h-howtoapproachit-0">How to approach it</h3><ol>
-<li>Start with the things: vehicle, spot, floor, ticket.</li>
-<li>Decide which vehicle fits which spot.</li>
-<li>Let a <code>ParkingLot</code> object park and unpark.</li>
-<li>Make "how to pick a spot" and "how to charge" swappable.</li>
+    <div id="body"><div class="doc"><article class="prose"><p>A parking lot is usually the first design problem people meet, and for good reason. Everyone has used one, so there is nothing new to learn about the business. All the effort goes into the design itself: choosing classes, dividing the work between them, and keeping the parts that change apart from the parts that don't.</p>
+<h3 id="h-whatarewebuilding-0">What are we building?</h3><p>A building with several floors, each with spots of different sizes. A vehicle arrives, the system finds it a suitable spot and issues a ticket. When it leaves, the system frees the spot and works out the fee from how long it stayed.</p>
+<p>Think of it as the attendant at the gate. The attendant looks for a space that fits, writes a slip, and takes money on the way out.</p>
+<h3 id="h-questionstoaskfirst-1">Questions to ask first</h3><ul>
+<li><strong>Which vehicles?</strong> Here: bikes, cars and trucks.</li>
+<li><strong>Can a small vehicle use a big spot?</strong> This changes the matching rule. In this solution a car may use a large spot, but a bike only uses a small one.</li>
+<li><strong>How is the fee worked out?</strong> Flat rate, per hour, or by vehicle size?</li>
+<li><strong>One entrance or several?</strong> Several entrances means two vehicles can be handled at the same moment, which matters a lot.</li>
+</ul>
+<h3 id="h-findingtheclasses-2">Finding the classes</h3><p><strong><code>ParkingLot</code></strong> is the front door. Outside code only needs <code>parkVehicle</code> and <code>unparkVehicle</code>. It keeps the floors and the active tickets, looked up by licence number. There is one lot, so it is a Singleton.</p>
+<p><strong><code>ParkingFloor</code></strong> holds the spots of one level and can search them.</p>
+<p><strong><code>ParkingSpot</code></strong> has an ID, a size and whether it is occupied. It answers <code>canFitVehicle</code>, because it is the object that has the information.</p>
+<p><strong><code>Vehicle</code></strong> is the base class, with <code>Bike</code>, <code>Car</code> and <code>Truck</code> setting their sizes.</p>
+<p><strong><code>ParkingTicket</code></strong> remembers the vehicle, the spot and the entry time. It is the link between arriving and leaving.</p>
+<h3 id="h-thetwothingsthatchangewheretoparkandwhattocharge-3">The two things that change: where to park and what to charge</h3><p>One owner may want cars near the entrance; another wants the tightest fit so large spots stay free. Pricing changes even more often. Writing these rules inside <code>ParkingLot</code> would mean editing the central class every time.</p>
+<p>Instead there are two interfaces. <code>ParkingStrategy</code> finds a spot (nearest first, farthest first or best fit) and <code>FeeStrategy</code> calculates the price (flat rate or by vehicle size). The lot holds one of each and does not care which. This is the <strong>Strategy pattern</strong>, and it is the heart of the design.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs">parkingLot.setFeeStrategy(<span class="hljs-keyword">new</span> <span class="hljs-title class_">VehicleBasedFeeStrategy</span>());</code></pre></div><h3 id="h-followingonecarthrough-4">Following one car through</h3><ol>
+<li><code>parkVehicle(car)</code> asks the parking strategy for a spot.</li>
+<li>The best fit strategy asks each floor for a free spot that fits, and keeps the smallest one.</li>
+<li>The spot is marked occupied.</li>
+<li>A ticket is created and stored under the licence number.</li>
+<li>Later, <code>unparkVehicle("C-456")</code> removes the ticket, records the exit time, frees the spot and asks the fee strategy for the price.</li>
 </ol>
-<h3 id="h-atypicalrun-1">A typical run</h3><p> a car arrives → a free spot is chosen → the spot is marked taken → a ticket is issued → on exit the fee is worked out and the spot is freed.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
-<li>Which vehicle sizes exist, and may a small vehicle use a larger spot?</li>
-<li>Is the fee flat, hourly or per vehicle type?</li>
-<li>Are there several entry gates working at once?</li>
+<p>The size-based fee charges 10, 20 or 30 per hour. It counts the hours as whole hours passed <strong>plus one</strong>, so ten minutes costs one hour.</p>
+<p>If no spot fits, <code>parkVehicle</code> returns an empty <code>Optional</code>. The caller is forced to think about the "lot is full" case.</p>
+<h3 id="h-agapinthiscodeyoushouldknow-5">A gap in this code you should know</h3><p>The methods on <code>ParkingSpot</code> and <code>ParkingFloor</code> are <code>synchronized</code>, but <code>parkVehicle</code> in <code>ParkingLot</code> <strong>finds</strong> a spot and then <strong>takes</strong> it as two separate steps. Two gates could both find the same free spot in between, and the second car would simply overwrite the first.</p>
+<p>Locking each method is not enough when the check and the action are separate calls. A fix is to make <code>parkVehicle</code> <code>synchronized</code>, which is simple, or to give the spot a <code>tryPark</code> method that checks and occupies in one step and let the lot try the next spot if it fails.</p>
+<p>Spotting this in an interview is a very good sign.</p>
+<h3 id="h-commonmistakes-6">Common mistakes</h3><ul>
+<li>Putting fee rules inside the spot or the vehicle.</li>
+<li>A long <code>if</code> on vehicle type repeated across classes.</li>
+<li>Searching tickets one by one instead of looking them up by key.</li>
+<li>Forgetting that the lot can be full.</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
-<li>Several floors, each with spots of set sizes</li>
-<li>Park, issue a ticket, unpark and calculate the fee</li>
-<li>Show free spots per floor</li>
-</ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
-<li><code>ParkingStrategy</code> (nearest, farthest, best fit) keeps spot selection swappable.</li>
-<li><code>FeeStrategy</code> does the same for pricing.</li>
-<li>Spot operations are synchronized, so two gates cannot fill one spot.</li>
-<li><code>ParkingLot</code> is a singleton that owns floors and active tickets.</li>
-</ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>What if finding a spot and taking it are separate steps and another car gets there first?</li>
-<li>How would you add reserved or charging spots?</li>
-</ul>
+<h3 id="h-extendingit-7">Extending it</h3><p><strong>Electric charging.</strong> Give spots a list of features rather than creating a subclass for every combination, and let the strategy filter on what the vehicle needs.</p>
+<p><strong>Display boards.</strong> Let floors notify a board when a spot changes, so the board does not keep asking.</p>
+<p><strong>Reservations.</strong> Add a reserved state with an expiry time, so unclaimed spots become free again.</p>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>Why is the ticket a separate class?</strong> It describes one visit. The spot is reused by many vehicles, and a vehicle may visit many times.</p>
+<p><strong>Why Singleton, and is it a good idea?</strong> It models one lot, but it makes testing harder and blocks a second lot. Passing the lot in where needed is a fair alternative.</p>
+<p><strong>How would you make searching faster?</strong> Keep a set of free spots for each size, so you do not scan every spot.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatarewebuilding-0">What are we building?</button><button class="d3" data-jump="h-questionstoaskfirst-1">Questions to ask first</button><button class="d3" data-jump="h-findingtheclasses-2">Finding the classes</button><button class="d3" data-jump="h-thetwothingsthatchangewheretoparkandwhattocharge-3">The two things that change: where to park and what to charge</button><button class="d3" data-jump="h-followingonecarthrough-4">Following one car through</button><button class="d3" data-jump="h-agapinthiscodeyoushouldknow-5">A gap in this code you should know</button><button class="d3" data-jump="h-commonmistakes-6">Common mistakes</button><button class="d3" data-jump="h-extendingit-7">Extending it</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <span></span>
       <a class="card" href="p-stack-overflow.html"><small>Next →</small>Stack Overflow</a>

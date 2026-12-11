@@ -81,27 +81,38 @@
 <li>Take payment.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> search SUVs → pick one → reserve → pay → the car shows as booked for those dates.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>CarRentalSystem</code> adds cars, searches, reserves and cancels.</li>
+<li><code>Car</code> has a type, price and status. <code>Customer</code> is the renter.</li>
+<li><code>Reservation</code> links a customer, a car and a date range.</li>
+<li><code>PaymentProcessor</code> has credit card and PayPal versions.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>A car is not simply "available" or "not". It can be booked next week and free today. Availability must be worked out from <strong>date ranges</strong>. Two ranges overlap if each one starts before the other ends. Check this and create the reservation as one locked step.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Several branches, or one?</li>
 <li>Can reservations be changed?</li>
 <li>When is payment taken?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Search by type, price and dates</li>
 <li>Reserve and cancel without double booking</li>
 <li>Pay by card or PayPal</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li><code>PaymentProcessor</code> hides the payment method.</li>
 <li>Making and cancelling reservations is synchronized.</li>
 <li>Availability should come from overlapping date ranges, not only a car's status.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Locking the whole system limits throughput. Lock per car instead.</li>
-<li>Add late-return fees.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Using a single available flag for the whole car.</li>
+<li>Keeping the reservation when payment fails.</li>
+<li>Getting the edge days wrong: decide whether a car returned on Friday can be rented on Friday.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Several branches?</strong> Give each car a location and include it in the search.</p>
+<p><strong>Late returns?</strong> Compare the actual return time with the booked one, charge a late fee, and warn the next customer.</p>
+<p><strong>Seasonal pricing?</strong> Move price calculation into a pricing strategy.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-elevator-system.html"><small>← Previous</small>Elevator</a>
       <a class="card" href="p-online-auction-system.html"><small>Next →</small>Online Auction</a>

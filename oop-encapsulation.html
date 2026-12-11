@@ -72,29 +72,63 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="rust">Rust</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> keep data private, and change it only through safe methods.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>An ATM. You can withdraw, but you can't reach into the cash box.</p>
-<h3 id="h-keyideas-1">Key ideas</h3><ul>
-<li>Fields are <code>private</code>.</li>
-<li>Methods enforce the rules.</li>
-<li>Outside code can't create impossible values.</li>
-</ul>
-<h3 id="h-example-2">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Account</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> <span class="hljs-variable">balance</span> <span class="hljs-operator">=</span> <span class="hljs-number">100</span>;
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> keep an object's data private, and let it be changed only in ways that make sense.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of a <strong>gumball machine</strong>. You can see the sweets through the glass, but you cannot reach in and grab them. The only way to get one is to put in a coin and turn the knob.</p>
+<p>The glass is your private data. The knob is your method, and it checks the rules before anything changes.</p>
+<p><strong>Remember:</strong> lock the data away and offer safe ways to change it.</p>
+</blockquote>
+<h3 id="h-whatisit-0">What is it?</h3><p>Encapsulation means putting data and the code that guards it in the same class, and closing the door to everyone else. Other code asks the object to do something; it does not reach in and rearrange its insides.</p>
+<p>Think of a bank. You cannot walk into the vault and edit your balance. You ask the cashier to deposit or withdraw, and the cashier follows the rules.</p>
+<h3 id="h-theproblemwithoutit-1">The problem without it</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Account</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> balance; }
+
+account.balance = -<span class="hljs-number">5000</span>;   <span class="hljs-comment">// nothing stops this</span></code></pre></div><p>Any line anywhere can set a nonsense value. When the balance turns out wrong, every one of those lines is a suspect.</p>
+<h3 id="h-withencapsulation-2">With encapsulation</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Account</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> balance;
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">deposit</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span> {
+        <span class="hljs-keyword">if</span> (amount &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">"Amount must be positive"</span>);
+        balance += amount;
+    }
+
     <span class="hljs-type">boolean</span> <span class="hljs-title function_">withdraw</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span> {
         <span class="hljs-keyword">if</span> (amount &lt;= <span class="hljs-number">0</span> || amount &gt; balance) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
         balance -= amount;
         <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
     }
+
     <span class="hljs-type">int</span> <span class="hljs-title function_">balance</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> balance; }
+}</code></pre></div><p>Now the rule "a balance is never negative" is enforced in one class. If it ever breaks, you know where to look. You can also change how the balance is stored without touching any caller.</p>
+<h3 id="h-gettersandsettersarenotenough-3">Getters and setters are not enough</h3><p>Making a field private and adding <code>getBalance</code> and <code>setBalance</code> looks tidy but protects nothing. Offer <strong>actions with meaning</strong> (<code>withdraw</code>, <code>cancel</code>, <code>approve</code>) instead of raw setters.</p>
+<h3 id="h-watchoutforleakingcollections-4">Watch out for leaking collections</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-type">List</span>&lt;Item&gt; <span class="hljs-title function_">items</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> items; }   <span class="hljs-comment">// callers can clear your list</span>
+<span class="hljs-type">List</span>&lt;Item&gt; <span class="hljs-title function_">items</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> List.copyOf(items); }   <span class="hljs-comment">// safe</span></code></pre></div><p>Returning the real list hands outside code a key to your insides.</p>
+<h3 id="h-telldontask-5">Tell, don't ask</h3><p>Instead of reading an object's data, deciding, and writing it back, tell the object what you want. <code>if (account.balance() &gt;= x) account.setBalance(...)</code> becomes <code>account.withdraw(x)</code>. The decision and the data stay together, which also helps with thread safety, since the check and the change can be locked as one.</p>
+<h3 id="h-explainedfromzero-6">Explained from zero</h3><p>Here is the same idea with a water bottle that holds at most 1000 ml.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Bottle</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> <span class="hljs-variable">water</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;                    <span class="hljs-comment">// nobody outside can touch this</span>
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">fill</span><span class="hljs-params">(<span class="hljs-type">int</span> ml)</span> {
+        <span class="hljs-keyword">if</span> (ml &gt; <span class="hljs-number">0</span>) water = Math.min(<span class="hljs-number">1000</span>, water + ml);
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">drink</span><span class="hljs-params">(<span class="hljs-type">int</span> ml)</span> {
+        <span class="hljs-keyword">if</span> (ml &gt; <span class="hljs-number">0</span>) water = Math.max(<span class="hljs-number">0</span>, water - ml);
+    }
+
+    <span class="hljs-type">int</span> <span class="hljs-title function_">level</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> water; }             <span class="hljs-comment">// look, but don't edit</span>
 }
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Account</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Account</span>();
-System.out.println(a.withdraw(<span class="hljs-number">500</span>)); <span class="hljs-comment">// false</span>
-System.out.println(a.balance());     <span class="hljs-comment">// 100</span></code></pre></div><h3 id="h-commonmistake-3">Common mistake</h3><p>Adding a setter for every field, which removes the protection.</p>
-<h3 id="h-checkyourself-4">Check yourself</h3><p>Can anyone make your object's data invalid?</p>
+
+<span class="hljs-type">Bottle</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Bottle</span>();
+b.fill(<span class="hljs-number">5000</span>);
+System.out.println(b.level());   <span class="hljs-comment">// 1000, it cannot overflow</span>
+<span class="hljs-comment">// b.water = -50;                // does not compile</span></code></pre></div><p>Whatever outside code does, the level stays between 0 and 1000. That guarantee is the point.</p>
+<h3 id="h-tryityourself-7">Try it yourself</h3><p>Write a <code>MobileData</code> class that starts with 2 GB. Allow using and recharging, and make it impossible for the remaining data to go below zero.</p>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>Encapsulation versus abstraction?</strong> Encapsulation protects data. Abstraction hides complexity behind a simple surface. They often appear together.</p>
+<p><strong>What access levels does Java have?</strong> <code>private</code>, package default, <code>protected</code> and <code>public</code>.</p>
+<p><strong>Does a private field make an object immutable?</strong> No. Immutability also means nothing can change it after construction.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-keyideas-1">Key ideas</button><button class="d3" data-jump="h-example-2">Example</button><button class="d3" data-jump="h-commonmistake-3">Common mistake</button><button class="d3" data-jump="h-checkyourself-4">Check yourself</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblemwithoutit-1">The problem without it</button><button class="d3" data-jump="h-withencapsulation-2">With encapsulation</button><button class="d3" data-jump="h-gettersandsettersarenotenough-3">Getters and setters are not enough</button><button class="d3" data-jump="h-watchoutforleakingcollections-4">Watch out for leaking collections</button><button class="d3" data-jump="h-telldontask-5">Tell, don't ask</button><button class="d3" data-jump="h-explainedfromzero-6">Explained from zero</button><button class="d3" data-jump="h-tryityourself-7">Try it yourself</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="oop-interfaces.html"><small>← Previous</small>Interfaces</a>
       <a class="card" href="oop-abstraction.html"><small>Next →</small>Abstraction</a>

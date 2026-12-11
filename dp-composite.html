@@ -72,31 +72,30 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="javascript">JavaScript</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> treat one item and a group of items the same way.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A box can hold things or more boxes. Asking its weight works either way.</p>
-<h3 id="h-theproblem-1">The problem</h3><p>Code keeps asking "is this a file or a folder?"</p>
-<h3 id="h-howitworks-2">How it works</h3><ol>
-<li>Define one interface for both.</li>
-<li>A leaf does the work itself.</li>
-<li>A group asks its children and combines the answers.</li>
-</ol>
-<h3 id="h-example-3">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Node</span> { <span class="hljs-type">int</span> <span class="hljs-title function_">size</span><span class="hljs-params">()</span>; }
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">FileNode</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Node</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> bytes;
-    FileNode(<span class="hljs-type">int</span> bytes) { <span class="hljs-built_in">this</span>.bytes = bytes; }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">size</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> bytes; }
-}
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> treat a single item and a group of items in exactly the same way.</p>
+<h3 id="h-whatisit-0">What is it?</h3><p>Composite arranges objects in a tree. A <strong>leaf</strong> is a single item. A <strong>composite</strong> holds children, which may be leaves or more composites. Both share one interface.</p>
+<p>Think of folders. A folder contains files and folders. Asking "how big is this?" works for either.</p>
+<h3 id="h-theproblem-1">The problem</h3><p>Without a shared type, code must keep asking "is this a file or a folder?" and write the loop again wherever it walks the tree.</p>
+<h3 id="h-thesolution-2">The solution</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Node</span> { <span class="hljs-type">long</span> <span class="hljs-title function_">size</span><span class="hljs-params">()</span>; }
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">FileNode</span><span class="hljs-params">(<span class="hljs-type">long</span> size)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Node</span> {}
+
 <span class="hljs-keyword">class</span> <span class="hljs-title class_">Folder</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Node</span> {
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> java.util.<span class="hljs-type">List</span>&lt;Node&gt; <span class="hljs-variable">children</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.ArrayList&lt;&gt;();
-    <span class="hljs-type">Folder</span> <span class="hljs-title function_">add</span><span class="hljs-params">(Node n)</span> { children.add(n); <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>; }
-    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">size</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> children.stream().mapToInt(Node::size).sum(); }
-}
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Node</span> <span class="hljs-variable">root</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Folder</span>().add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">FileNode</span>(<span class="hljs-number">10</span>)).add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Folder</span>().add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">FileNode</span>(<span class="hljs-number">5</span>)));
-System.out.println(root.size()); <span class="hljs-comment">// 15</span></code></pre></div><h3 id="h-useitwhen-4">Use it when</h3><p>Your data is a tree.</p>
-<h3 id="h-watchout-5">Watch out</h3><p>Don't force group-only actions like <code>add</code> onto single items.</p>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;Node&gt; <span class="hljs-variable">children</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+    <span class="hljs-type">void</span> <span class="hljs-title function_">add</span><span class="hljs-params">(Node n)</span> { children.add(n); }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> <span class="hljs-title function_">size</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> children.stream().mapToLong(Node::size).sum();
+    }
+}</code></pre></div><p>A folder answers by asking its children, who ask theirs. The recursion handles any depth, and the caller just writes <code>root.size()</code>.</p>
+<h3 id="h-whereshouldaddlive-3">Where should <code>add</code> live?</h3><p>Putting <code>add</code> on the shared interface lets callers treat everything alike, but files must then reject it. Putting it only on <code>Folder</code>, as here, is safer: the compiler stops you adding to a file. Interviewers like to hear you weigh this.</p>
+<h3 id="h-useitwhen-4">Use it when</h3><p>Data is naturally a tree: files, menus, organisation charts, screen components, orders containing bundles.</p>
+<h3 id="h-tradeoffs-5">Trade-offs</h3><p>Very easy to extend with new node types. Harder to restrict what a particular group may contain. Guard against adding a folder inside itself, which would recurse forever.</p>
+<h3 id="h-whereyoullseeit-6">Where you'll see it</h3><p>Every user interface framework: a panel contains buttons and other panels, and drawing the window draws them all. The file directory and task management problems here use the idea.</p>
+<h3 id="h-interviewquestions-7">Interview questions</h3><p><strong>What makes it powerful?</strong> One call on the root works on the whole tree.</p>
+<p><strong>Which patterns pair with it?</strong> Iterator to walk the tree and Visitor to add operations.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-howitworks-2">How it works</button><button class="d3" data-jump="h-example-3">Example</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-watchout-5">Watch out</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-theproblem-1">The problem</button><button class="d3" data-jump="h-thesolution-2">The solution</button><button class="d3" data-jump="h-whereshouldaddlive-3">Where should add live?</button><button class="d3" data-jump="h-useitwhen-4">Use it when</button><button class="d3" data-jump="h-tradeoffs-5">Trade-offs</button><button class="d3" data-jump="h-whereyoullseeit-6">Where you'll see it</button><button class="d3" data-jump="h-interviewquestions-7">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="dp-bridge.html"><small>← Previous</small>Bridge</a>
       <a class="card" href="dp-decorator.html"><small>Next →</small>Decorator</a>

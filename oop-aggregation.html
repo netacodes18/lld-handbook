@@ -72,22 +72,65 @@
       <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
       <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="rust">Rust</button></div>
     </div>
-    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> a whole has parts, and the parts can live without it.</p>
-<h3 id="h-thinkofitlike-0">Think of it like</h3><p>A team and its players. Close the team, the players remain.</p>
-<h3 id="h-keyideas-1">Key ideas</h3><ul>
-<li>It is a loose "has a".</li>
-<li>Parts are made outside and passed in.</li>
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> one object gathers others, but the parts can live perfectly well without it.</p>
+<blockquote>
+<p><strong>💡 Picture it like this</strong></p>
+<p>Think of a <strong>book club</strong>. The club brings readers together. If the club closes, the readers do not vanish; they can join another one.</p>
+<p>The club gathers its members. It did not create them.</p>
+<p><strong>Remember:</strong> if the group ends and the parts carry on, it is aggregation.</p>
+</blockquote>
+<h3 id="h-whatisit-0">What is it?</h3><p>Aggregation is a "has a" relationship between a <strong>whole</strong> and its <strong>parts</strong>, where the whole does not control the parts' existence. The whole is a collector, not a creator.</p>
+<p>Think of a football team. The team has players. If the club folds, the players are still people and can join another team.</p>
+<h3 id="h-incode-1">In code</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Team</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;Player&gt; players;
+
+    Team(List&lt;Player&gt; players) {          <span class="hljs-comment">// players arrive from outside</span>
+        <span class="hljs-built_in">this</span>.players = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(players);
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">release</span><span class="hljs-params">(Player p)</span> { players.remove(p); }
+}
+
+<span class="hljs-type">Player</span> <span class="hljs-variable">asha</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Player</span>(<span class="hljs-string">"Asha"</span>);
+<span class="hljs-type">Team</span> <span class="hljs-variable">team</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Team</span>(List.of(asha));
+<span class="hljs-comment">// the team can disappear; asha still exists</span></code></pre></div><p>The clues are that the player is created <strong>outside</strong> the team and may be referenced from elsewhere too.</p>
+<h3 id="h-whythedistinctionhelps-2">Why the distinction helps</h3><p>It tells you what should happen on deletion. Removing a playlist must not delete the songs, because other playlists use them. Closing a department should not erase its employees. Getting this wrong in a database means losing data.</p>
+<h3 id="h-sharing-3">Sharing</h3><p>A part may belong to several wholes at once, like one song in many playlists. Because it is shared, one whole should not change the part in ways that surprise the others.</p>
+<h3 id="h-examples-4">Examples</h3><ul>
+<li>A library and its members.</li>
+<li>A playlist and its songs.</li>
+<li>A parking lot and the vehicles currently parked.</li>
 </ul>
-<h3 id="h-example-2">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">record</span> <span class="hljs-title class_">Player</span><span class="hljs-params">(String name)</span> {}
-<span class="hljs-keyword">record</span> <span class="hljs-title class_">Team</span><span class="hljs-params">(java.util.List&lt;Player&gt; players)</span> {}
-<span class="hljs-comment">// Use it</span>
-<span class="hljs-type">Player</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Player</span>(<span class="hljs-string">"Sam"</span>);
-<span class="hljs-type">Team</span> <span class="hljs-variable">team</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Team</span>(java.util.List.of(p));
-team = <span class="hljs-literal">null</span>;
-System.out.println(p.name()); <span class="hljs-comment">// Sam still exists</span></code></pre></div><h3 id="h-commonmistake-3">Common mistake</h3><p>Deleting the parts when the whole is deleted.</p>
-<h3 id="h-checkyourself-4">Check yourself</h3><p>Can a player move to another team?</p>
+<h3 id="h-explainedfromzero-5">Explained from zero</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Song</span> {
+    String title;
+    Song(String title) { <span class="hljs-built_in">this</span>.title = title; }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Playlist</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;Song&gt; <span class="hljs-variable">songs</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+    <span class="hljs-type">void</span> <span class="hljs-title function_">add</span><span class="hljs-params">(Song s)</span> { songs.add(s); }
+}
+
+<span class="hljs-type">Song</span> <span class="hljs-variable">song</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Song</span>(<span class="hljs-string">"Imagine"</span>);     <span class="hljs-comment">// made outside</span>
+
+<span class="hljs-type">Playlist</span> <span class="hljs-variable">gym</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Playlist</span>();
+<span class="hljs-type">Playlist</span> <span class="hljs-variable">travel</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Playlist</span>();
+gym.add(song);
+travel.add(song);                     <span class="hljs-comment">// same song in both</span>
+
+gym = <span class="hljs-literal">null</span>;                           <span class="hljs-comment">// delete one playlist</span>
+System.out.println(song.title);       <span class="hljs-comment">// the song survives</span></code></pre></div><p>Because the song was created outside, deleting a playlist only removes a list of references.</p>
+<h3 id="h-tryityourself-6">Try it yourself</h3><p>Model a department that has teachers. Move one teacher to another department without creating a new teacher object.</p>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Creating the parts inside the whole when they are supposed to be shared.</li>
+<li>Deleting parts together with the container.</li>
+<li>Copying parts into each whole, so updates are no longer seen everywhere.</li>
+</ul>
+<h3 id="h-interviewquestions-8">Interview questions</h3><p><strong>What is the UML symbol?</strong> A line with a hollow diamond at the whole's end.</p>
+<p><strong>Is it enforced by Java?</strong> No. It is a design intention shown by who creates and keeps the references.</p>
+<p><strong>How does it differ from plain association?</strong> It adds the idea of a whole and its parts.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-keyideas-1">Key ideas</button><button class="d3" data-jump="h-example-2">Example</button><button class="d3" data-jump="h-commonmistake-3">Common mistake</button><button class="d3" data-jump="h-checkyourself-4">Check yourself</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-whatisit-0">What is it?</button><button class="d3" data-jump="h-incode-1">In code</button><button class="d3" data-jump="h-whythedistinctionhelps-2">Why the distinction helps</button><button class="d3" data-jump="h-sharing-3">Sharing</button><button class="d3" data-jump="h-examples-4">Examples</button><button class="d3" data-jump="h-explainedfromzero-5">Explained from zero</button><button class="d3" data-jump="h-tryityourself-6">Try it yourself</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-interviewquestions-8">Interview questions</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="oop-association.html"><small>← Previous</small>Association</a>
       <a class="card" href="oop-composition.html"><small>Next →</small>Composition</a>

@@ -81,24 +81,35 @@
 <li>Stop at the last square.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> roll 4 → land on a ladder foot → climb → next player.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Game</code> runs turns until someone wins. It is assembled with a builder.</li>
+<li><code>Board</code> has a size and the jumps on it.</li>
+<li><code>BoardEntity</code> has a start and an end; <code>Snake</code> goes down and <code>Ladder</code> goes up.</li>
+<li><code>Dice</code> rolls and <code>Player</code> has a position.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Snakes and ladders are the same thing: a jump from one square to another. Storing them as a map from start to end makes each move a single lookup.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Is an exact roll needed to finish?</li>
 <li>How many dice? Any extra turn rules?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Configurable board, players and dice</li>
 <li>Run turns until someone wins</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li><code>Snake</code> and <code>Ladder</code> are both a <code>BoardEntity</code> with a start and end.</li>
 <li>A builder assembles each game, so games are independent.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>Reject boards where entities chain into a loop.</li>
-<li>Run many games at once.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Allowing a jump to start on the last square, or two jumps on one square.</li>
+<li>Making a loop where a ladder leads to a snake that leads back.</li>
+<li>Not deciding what happens when the roll goes past the end.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Roll again on a six?</strong> Repeat the turn, often with a limit of three sixes.</p>
+<p><strong>Test random dice?</strong> Pass the dice into the game so tests can supply fixed rolls.</p>
+<p><strong>Online play?</strong> The server rolls the dice and holds the true state.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-chess-game.html"><small>← Previous</small>Chess Game</a>
       <a class="card" href="p-ride-sharing-service.html"><small>Next →</small>Ride-Sharing</a>

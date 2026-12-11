@@ -81,27 +81,39 @@
 <li>Handle innings breaks and the end of the match.</li>
 </ol>
 <h3 id="h-atypicalrun-1">A typical run</h3><p> bowler delivers → four runs recorded → scorecard and commentary update at once.</p>
-<h3 id="h-askfirst-2">Ask first</h3><ul>
+<h3 id="h-themainclasses-2">The main classes</h3><ul>
+<li><code>Match</code>, <code>Team</code> and <code>Player</code> are the basics. <code>Innings</code> collects balls.</li>
+<li><code>Ball</code> records bowler, batter, runs, wicket and extras. It is built step by step.</li>
+<li><code>MatchState</code> classes: scheduled, live, in break, finished.</li>
+<li><code>MatchFormatStrategy</code> covers T20 and ODI rules.</li>
+<li>Observers update the scorecard, commentary and followers.</li>
+</ul>
+<h3 id="h-thetrickypart-3">The tricky part</h3><p>Everything flows from <strong>one event: a ball</strong>. The match records it once, then tells every observer. Also, wides and no-balls add runs but do not count towards the over.</p>
+<h3 id="h-askfirst-4">Ask first</h3><ul>
 <li>Which formats?</li>
 <li>How many viewers per live match?</li>
 </ul>
-<h3 id="h-requirements-3">Requirements</h3><ul>
+<h3 id="h-requirements-5">Requirements</h3><ul>
 <li>Create and start matches, record each ball</li>
 <li>Maintain innings and player statistics</li>
 <li>Push updates to subscribers</li>
 </ul>
-<h3 id="h-keydesigndecisions-4">Key design decisions</h3><ul>
+<h3 id="h-keydesigndecisions-6">Key design decisions</h3><ul>
 <li>Match states decide whether a ball can be processed.</li>
 <li>Format rules (T20, ODI) are strategies.</li>
 <li>Scorecard, commentary and notifications observe the match.</li>
 <li><code>Ball</code> and <code>Wicket</code> use builders.</li>
 </ul>
-<h3 id="h-followups-5">Follow-ups</h3><ul>
-<li>How do you correct a wrongly recorded ball?</li>
-<li>Add Test matches.</li>
+<h3 id="h-commonmistakes-7">Common mistakes</h3><ul>
+<li>Updating the scorecard and commentary separately from many places.</li>
+<li>Counting extras as legal deliveries.</li>
+<li>Accepting balls when the match is not live.</li>
 </ul>
+<h3 id="h-followupswithanswers-8">Follow-ups, with answers</h3><p><strong>Correct a wrong entry?</strong> Keep the list of balls and recalculate the score after editing, rather than only keeping totals.</p>
+<p><strong>Millions of viewers?</strong> Push updates through a message queue and cache the current scorecard.</p>
+<p><strong>Test matches?</strong> A new format strategy with more innings and no over limit.</p>
 </article>
-           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-askfirst-2">Ask first</button><button class="d3" data-jump="h-requirements-3">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-4">Key design decisions</button><button class="d3" data-jump="h-followups-5">Follow-ups</button></aside></div></div>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-howtoapproachit-0">How to approach it</button><button class="d3" data-jump="h-atypicalrun-1">A typical run</button><button class="d3" data-jump="h-themainclasses-2">The main classes</button><button class="d3" data-jump="h-thetrickypart-3">The tricky part</button><button class="d3" data-jump="h-askfirst-4">Ask first</button><button class="d3" data-jump="h-requirements-5">Requirements</button><button class="d3" data-jump="h-keydesigndecisions-6">Key design decisions</button><button class="d3" data-jump="h-commonmistakes-7">Common mistakes</button><button class="d3" data-jump="h-followupswithanswers-8">Follow-ups, with answers</button></aside></div></div>
     <nav class="pager">
       <a class="card" href="p-concert-ticket-booking-system.html"><small>← Previous</small>Concert Ticket Booking</a>
       <a class="card" href="p-splitwise.html"><small>Next →</small>Splitwise</a>
