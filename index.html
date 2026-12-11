@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLD Handbook</title>
+<meta name="description" content="Low-level design problems, design patterns and OOP fundamentals, with code.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLD Handbook">
+<meta property="og:title" content="LLD Handbook">
+<meta property="og:description" content="Low-level design problems, design patterns and OOP fundamentals, with code.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://netacodes18.github.io/lld-handbook/og.png">
+<meta property="og:url" content="https://netacodes18.github.io/lld-handbook/">
+<link rel="canonical" href="https://netacodes18.github.io/lld-handbook/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b36f5'/%3E%3Cpath d='M7 7h18v18H7zM7 14h18' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem('lld-theme') || 'light'; } catch { document.documentElement.dataset.theme = 'light'; }
+</script>
+</head>
+<body data-page="home" class="wide" data-section="home">
+<header class="top">
+  <button class="icon menu" id="menu" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo"></span>LLD/handbook</a>
+  <nav class="tabs" id="topnav">
+    <a href="problems.html">Problems</a><a href="patterns.html">Patterns</a><a href="oop.html">OOP</a><a href="concepts.html">Concepts</a><a href="resources.html">Resources</a>
+  </nav>
+  <button class="searchbtn" id="searchbtn"><span>Search…</span><kbd>Ctrl K</kbd></button>
+  <button class="icon" id="theme" aria-label="Switch theme">◐</button>
+</header>
+<div class="shell">
+  <aside class="side" id="side">
+    <details open="">
+      <summary>Design problems</summary>
+      
+        <h4>Easy</h4>
+        <a href="p-parking-lot.html" class="">Parking Lot</a><a href="p-stack-overflow.html" class="">Stack Overflow</a><a href="p-vending-machine.html" class="">Vending Machine</a><a href="p-logging-framework.html" class="">Logging Framework</a><a href="p-traffic-signal.html" class="">Traffic Signal Control</a><a href="p-coffee-vending-machine.html" class="">Coffee Vending Machine</a><a href="p-task-management-system.html" class="">Task Management</a>
+        <h4>Medium</h4>
+        <a href="p-atm.html" class="">ATM</a><a href="p-linkedin.html" class="">LinkedIn</a><a href="p-lru-cache.html" class="">LRU Cache</a><a href="p-tic-tac-toe.html" class="">Tic Tac Toe Game</a><a href="p-pub-sub-system.html" class="">Pub Sub</a><a href="p-elevator-system.html" class="">Elevator</a><a href="p-car-rental-system.html" class="">Car Rental</a><a href="p-online-auction-system.html" class="">Online Auction</a><a href="p-hotel-management-system.html" class="">Hotel Management</a><a href="p-digital-wallet-service.html" class="">Digital Wallet</a><a href="p-airline-management-system.html" class="">Airline Management</a><a href="p-library-management-system.html" class="">Library Management</a><a href="p-social-networking-service.html" class="">Social Network</a><a href="p-restaurant-management-system.html" class="">Restaurant Management</a><a href="p-concert-ticket-booking-system.html" class="">Concert Ticket Booking</a>
+        <h4>Hard</h4>
+        <a href="p-cricinfo.html" class="">CricInfo</a><a href="p-splitwise.html" class="">Splitwise</a><a href="p-chess-game.html" class="">Chess Game</a><a href="p-snake-and-ladder.html" class="">Snake and Ladder</a><a href="p-ride-sharing-service.html" class="">Ride-Sharing</a><a href="p-course-registration-system.html" class="">Course Registration</a><a href="p-movie-ticket-booking-system.html" class="">Movie Ticket Booking</a><a href="p-online-shopping-service.html" class="">Online Shopping</a><a href="p-online-stock-brokerage-system.html" class="">Online Stock Brokerage</a><a href="p-music-streaming-service.html" class="">Music Streaming</a><a href="p-food-delivery-service.html" class="">Online Food Delivery</a>
+        <h4>Bonus</h4>
+        <a href="p-file-directory.html" class="">File Directory</a><a href="p-voting-system.html" class="">Voting</a>
+    </details>
+    <details>
+      <summary>Design patterns</summary>
+      
+        <h4>Creational</h4>
+        <a href="dp-singleton.html" class="">Singleton</a><a href="dp-factory-method.html" class="">Factory Method</a><a href="dp-abstract-factory.html" class="">Abstract Factory</a><a href="dp-builder.html" class="">Builder</a><a href="dp-prototype.html" class="">Prototype</a>
+        <h4>Structural</h4>
+        <a href="dp-adapter.html" class="">Adapter</a><a href="dp-bridge.html" class="">Bridge</a><a href="dp-composite.html" class="">Composite</a><a href="dp-decorator.html" class="">Decorator</a><a href="dp-facade.html" class="">Facade</a><a href="dp-flyweight.html" class="">Flyweight</a><a href="dp-proxy.html" class="">Proxy</a>
+        <h4>Behavioral</h4>
+        <a href="dp-iterator.html" class="">Iterator</a><a href="dp-observer.html" class="">Observer</a><a href="dp-strategy.html" class="">Strategy</a><a href="dp-command.html" class="">Command</a><a href="dp-state.html" class="">State</a><a href="dp-template-method.html" class="">Template Method</a><a href="dp-visitor.html" class="">Visitor</a><a href="dp-mediator.html" class="">Mediator</a><a href="dp-memento.html" class="">Memento</a><a href="dp-chain-of-responsibility.html" class="">Chain of Responsibility</a>
+    </details>
+    <details>
+      <summary>OOP fundamentals</summary>
+      
+        <h4>Fundamentals</h4>
+        <a href="oop-classes-and-objects.html" class="">Classes and Objects</a><a href="oop-interfaces.html" class="">Interfaces</a><a href="oop-encapsulation.html" class="">Encapsulation</a><a href="oop-abstraction.html" class="">Abstraction</a><a href="oop-inheritance.html" class="">Inheritance</a><a href="oop-polymorphism.html" class="">Polymorphism</a>
+        <h4>Relationships</h4>
+        <a href="oop-association.html" class="">Association</a><a href="oop-aggregation.html" class="">Aggregation</a><a href="oop-composition.html" class="">Composition</a><a href="oop-aggregation-vs-composition.html" class="">Aggregation vs Composition</a>
+    </details></aside>
+  <main id="main" tabindex="-1">
+  <section class="hero">
+    <div>
+      <h1>Draw the classes <mark>before</mark> you write them.</h1>
+      <p class="lead">A working handbook for low-level design: 35 problems, 22 patterns and 10 OOP topics, with code in multiple languages.</p>
+      <div class="actions">
+        <a class="btn primary" href="p-parking-lot.html">Open the first problem →</a>
+        <a class="btn" href="oop.html">Start from OOP</a>
+      </div>
+      <div class="progress"><div class="bar"><i style="width:0%"></i></div><span>0/67 done</span></div>
+      <div class="backup">
+        <button class="chip" id="export">Export progress</button>
+        <label class="chip">Import progress<input type="file" id="import" accept=".json,application/json"></label>
+        <span id="backupmsg" role="status"></span>
+      </div>
+    </div>
+    <div class="sheet" aria-label="Study path">
+      
+    <a class="uml oop" href="oop.html">
+      <span class="head"><small>«fundamentals»</small>OOP</span>
+      <span class="body"><span>+ encapsulate()</span><span>+ inherit()</span><span>+ compose()</span></span>
+    </a>
+      <i class="wire w1"></i>
+      
+    <a class="uml patterns" href="patterns.html">
+      <span class="head"><small>«vocabulary»</small>Patterns</span>
+      <span class="body"><span>+ creational: 5</span><span>+ structural: 7</span><span>+ behavioral: 10</span></span>
+    </a>
+      <i class="wire w2"></i>
+      
+    <a class="uml problems" href="problems.html">
+      <span class="head"><small>«practice»</small>Problems</span>
+      <span class="body"><span>+ easy()</span><span>+ medium()</span><span>+ hard()</span></span>
+    </a>
+    </div>
+  </section>
+  <article class="prose about"><h2 id="h-whatislowleveldesign-0">What is low-level design?</h2><p>Low-level design (LLD) is deciding <strong>which classes you need, what each one does, and how they talk to each other</strong> before and while you write the code.</p>
+<p>If building software were building a house, high-level design would decide where the kitchen and bedrooms go. Low-level design would decide where each switch, pipe and door goes.</p>
+<h2 id="h-highlevelvslowleveldesign-1">High-level vs low-level design</h2><div class="tablewrap"><table><thead><tr><th></th><th>High-level design</th><th>Low-level design</th></tr></thead><tbody><tr><td>Question</td><td>Which services and databases?</td><td>Which classes and methods?</td></tr><tr><td>Typical topics</td><td>Scaling, caching, queues</td><td>OOP, SOLID, design patterns</td></tr><tr><td>Output</td><td>Architecture diagram</td><td>Class diagram and code</td></tr></tbody></table></div><h2 id="h-whyitmatters-2">Why it matters</h2><ul>
+<li><strong>Change is cheaper.</strong> A good design lets you add a payment type without rewriting checkout.</li>
+<li><strong>Teams move faster.</strong> Clear responsibilities mean fewer people editing the same file.</li>
+<li><strong>Interviews test it.</strong> Many companies have a round where you design something like a parking lot.</li>
+</ul>
+<h2 id="h-howtostudywiththishandbook-3">How to study with this handbook</h2><ol>
+<li><strong>OOP fundamentals.</strong> Make sure classes, interfaces and relationships feel natural.</li>
+<li><strong>Design principles.</strong> Read SOLID on the Concepts page.</li>
+<li><strong>Patterns.</strong> Start with Strategy, Observer, Factory Method, State and Singleton.</li>
+<li><strong>Easy problems.</strong> Try each on paper for 30 minutes before reading the answer.</li>
+<li><strong>Medium and hard problems.</strong> Practise explaining your choices aloud.</li>
+</ol>
+<h2 id="h-commonquestions-4">Common questions</h2><h3 id="h-doineedtomemoriseallthepatterns-5">Do I need to memorise all the patterns?</h3><p>No. Understand the problem each one solves. You will recognise when you need it.</p>
+<h3 id="h-whichlanguageshouldiuse-6">Which language should I use?</h3><p>The one you write best. The ideas are the same in all of them.</p>
+<h3 id="h-howlongshouldoneproblemtake-7">How long should one problem take?</h3><p>Interviews usually give 45 to 60 minutes. When learning, take as long as you need, then redo it faster.</p>
+</article>
+  <div class="strip"><h2>The problem set</h2><a href="problems.html">Filter by name →</a></div>
+  
+  <section class="group">
+    <h2>Easy<sup>7</sup></h2>
+    <div class="rows">
+  <a class="row" href="p-parking-lot.html" data-group="Easy" data-title="parking lot">
+    <span class="no">01</span>
+    <span class="name">Parking Lot</span>
+    <span class="tags">Java / Python / C++ / C# / Go / TypeScript</span>
+    <span class="grade"><span class="meter l1"><i></i><i></i><i></i></span>Easy</span>
+  </a>
+  <a class="row" href="p-stack-overflow.html" data-group="Easy" data-title="stack overflow">
+    <span class="no">02</span>
+    <span class="name">Stack Overflow</span>
+    <span class="tags">Java / Python / C++ / C# / Go / TypeScript</span>
+    <span class="grade"><span class="meter l1"><i></i><i></i><i></i></span>Easy</span>
+  </a>
+  <a class="row" href="p-vending-machine.html" data-group="Easy" data-title="vending machine">
+    <span class="no">03</span>
+    <span class="name">Vending Machine</span>
+    <span class="tags">Java / Python / C++ / C# / Go / TypeScript</span>
+    <span class="grade"><span class="meter l1"><i></i><i></i><i></i></span>Easy</span>
+  </a>
+  <a class="row" href="p-logging-framework.html" data-group="Easy" data-title="logging framework">
+    <span class="no">04</span>
+    <span class="name">Logging Framework</span>
+    <span class="tags">Java / Python / C++ / C# / Go / TypeScript</span>
+    <span class="grade"><span class="meter l1"><i></i><i></i><i></i></span>Easy</span>
+  </a>
+  <a class="row" href="p-traffic-signal.html" data-group="Easy" data-title="traffic signal control">
+    <span class="no">05</span>
+    <span class="name">Traffic Signal Control</span>
+    <span class="tags">Java / Python / C++ / C# / Go / TypeScript</span>
+    <span class="grade"><span class="meter l1"><i></i><i></i><i></i></span>Easy</span>
+  </a>
+  <a class="row" href="p-coffee-vending-machine.html" data-group="Easy" data-title="coffee vending machine">
+    <span class="no">06</span>
+    <span class="name">Coffee Vending Machine</span>
+    <span class="tags">Java / Python / C++ / C# / Go / TypeScript</span>
+    <span class="grade"><span class="meter l1"><i></i><i></i><i></i></span>Easy</span>
+  </a>
+  <a class="row" href="p-task-management-system.html" data-group="Easy" data-title="task management">
+    <span class="no">07</span>
+    <span class="name">Task Management</span>
+    <span class="tags">Java / Python / C++ / C# / Go / TypeScript</span>
+    <span class="grade"><span class="meter l1"><i></i><i></i><i></i></span>Easy</span>
+  </a></div>
+  </section>
+  <section class="group">
+    <h2>Medium<sup>15</sup></h2>
+    <div class="rows">
+  <a class="row" href="p-atm.html" data-group="Medium" data-title="atm">
+    <span class="no">08</span>
+    <span class="name">ATM</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-linkedin.html" data-group="Medium" data-title="linkedin">
+    <span class="no">09</span>
+    <span class="name">LinkedIn</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-lru-cache.html" data-group="Medium" data-title="lru cache">
+    <span class="no">10</span>
+    <span class="name">LRU Cache</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-tic-tac-toe.html" data-group="Medium" data-title="tic tac toe game">
+    <span class="no">11</span>
+    <span class="name">Tic Tac Toe Game</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-pub-sub-system.html" data-group="Medium" data-title="pub sub">
+    <span class="no">12</span>
+    <span class="name">Pub Sub</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-elevator-system.html" data-group="Medium" data-title="elevator">
+    <span class="no">13</span>
+    <span class="name">Elevator</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-car-rental-system.html" data-group="Medium" data-title="car rental">
+    <span class="no">14</span>
+    <span class="name">Car Rental</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-online-auction-system.html" data-group="Medium" data-title="online auction">
+    <span class="no">15</span>
+    <span class="name">Online Auction</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-hotel-management-system.html" data-group="Medium" data-title="hotel management">
+    <span class="no">16</span>
+    <span class="name">Hotel Management</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-digital-wallet-service.html" data-group="Medium" data-title="digital wallet">
+    <span class="no">17</span>
+    <span class="name">Digital Wallet</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-airline-management-system.html" data-group="Medium" data-title="airline management">
+    <span class="no">18</span>
+    <span class="name">Airline Management</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-library-management-system.html" data-group="Medium" data-title="library management">
+    <span class="no">19</span>
+    <span class="name">Library Management</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-social-networking-service.html" data-group="Medium" data-title="social network">
+    <span class="no">20</span>
+    <span class="name">Social Network</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-restaurant-management-system.html" data-group="Medium" data-title="restaurant management">
+    <span class="no">21</span>
+    <span class="name">Restaurant Management</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a>
+  <a class="row" href="p-concert-ticket-booking-system.html" data-group="Medium" data-title="concert ticket booking">
+    <span class="no">22</span>
+    <span class="name">Concert Ticket Booking</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l2"><i></i><i></i><i></i></span>Medium</span>
+  </a></div>
+  </section>
+  <section class="group">
+    <h2>Hard<sup>11</sup></h2>
+    <div class="rows">
+  <a class="row" href="p-cricinfo.html" data-group="Hard" data-title="cricinfo">
+    <span class="no">23</span>
+    <span class="name">CricInfo</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-splitwise.html" data-group="Hard" data-title="splitwise">
+    <span class="no">24</span>
+    <span class="name">Splitwise</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-chess-game.html" data-group="Hard" data-title="chess game">
+    <span class="no">25</span>
+    <span class="name">Chess Game</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-snake-and-ladder.html" data-group="Hard" data-title="snake and ladder">
+    <span class="no">26</span>
+    <span class="name">Snake and Ladder</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-ride-sharing-service.html" data-group="Hard" data-title="ride-sharing">
+    <span class="no">27</span>
+    <span class="name">Ride-Sharing</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-course-registration-system.html" data-group="Hard" data-title="course registration">
+    <span class="no">28</span>
+    <span class="name">Course Registration</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-movie-ticket-booking-system.html" data-group="Hard" data-title="movie ticket booking">
+    <span class="no">29</span>
+    <span class="name">Movie Ticket Booking</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-online-shopping-service.html" data-group="Hard" data-title="online shopping">
+    <span class="no">30</span>
+    <span class="name">Online Shopping</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-online-stock-brokerage-system.html" data-group="Hard" data-title="online stock brokerage">
+    <span class="no">31</span>
+    <span class="name">Online Stock Brokerage</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-music-streaming-service.html" data-group="Hard" data-title="music streaming">
+    <span class="no">32</span>
+    <span class="name">Music Streaming</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a>
+  <a class="row" href="p-food-delivery-service.html" data-group="Hard" data-title="online food delivery">
+    <span class="no">33</span>
+    <span class="name">Online Food Delivery</span>
+    <span class="tags">Java / Python / C++ / C# / Go</span>
+    <span class="grade"><span class="meter l3"><i></i><i></i><i></i></span>Hard</span>
+  </a></div>
+  </section>
+  <section class="group">
+    <h2>Bonus<sup>2</sup></h2>
+    <div class="rows">
+  <a class="row" href="p-file-directory.html" data-group="Bonus" data-title="file directory">
+    <span class="no">34</span>
+    <span class="name">File Directory</span>
+    <span class="tags">Java</span>
+    <span class="grade">Bonus</span>
+  </a>
+  <a class="row" href="p-voting-system.html" data-group="Bonus" data-title="voting">
+    <span class="no">35</span>
+    <span class="name">Voting</span>
+    <span class="tags">Java</span>
+    <span class="grade">Bonus</span>
+  </a></div>
+  </section>
+  <footer>Code, diagrams and language guides from <a href="https://github.com/ashishps1/awesome-low-level-design" target="_blank" rel="noopener">ashishps1/awesome-low-level-design</a>
+  (commit 965c735, 5 Dec 2026), used under <a href="LICENSE.txt">GPL-3.0</a>. <a href="https://github.com/netacodes18/lld-handbook">Source of this site</a>.
+  Overviews are written for this site, based on that repository. This is an unofficial project, not affiliated with or endorsed by the original author. Articles marked ↗ open on their original sites.</footer></main>
+</div>
+<dialog id="search" aria-label="Search">
+  <input id="q" placeholder="Search problems, patterns, concepts…" autocomplete="off">
+  <ul id="results"></ul>
+</dialog>
+<dialog id="zoom" aria-label="Class diagram"><button class="icon" aria-label="Close">✕</button><div class="zoombody"><img alt="Class diagram"></div></dialog>
+
+
+<script>window.SITE={"sourceUrl":"https://github.com/netacodes18/lld-handbook"}</script>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encapsulation · LLD Handbook</title>
+<meta name="description" content="Encapsulation: guide and code examples.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLD Handbook">
+<meta property="og:title" content="Encapsulation · LLD Handbook">
+<meta property="og:description" content="Encapsulation: guide and code examples.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://netacodes18.github.io/lld-handbook/og.png">
+<meta property="og:url" content="https://netacodes18.github.io/lld-handbook/oop-encapsulation.html">
+<link rel="canonical" href="https://netacodes18.github.io/lld-handbook/oop-encapsulation.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b36f5'/%3E%3Cpath d='M7 7h18v18H7zM7 14h18' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem('lld-theme') || 'light'; } catch { document.documentElement.dataset.theme = 'light'; }
+</script>
+</head>
+<body data-page="oop-encapsulation" data-section="oop">
+<header class="top">
+  <button class="icon menu" id="menu" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo"></span>LLD/handbook</a>
+  <nav class="tabs" id="topnav">
+    <a href="problems.html">Problems</a><a href="patterns.html">Patterns</a><a href="oop.html" class="on">OOP</a><a href="concepts.html">Concepts</a><a href="resources.html">Resources</a>
+  </nav>
+  <button class="searchbtn" id="searchbtn"><span>Search…</span><kbd>Ctrl K</kbd></button>
+  <button class="icon" id="theme" aria-label="Switch theme">◐</button>
+</header>
+<div class="shell">
+  <aside class="side" id="side">
+    <details>
+      <summary>Design problems</summary>
+      
+        <h4>Easy</h4>
+        <a href="p-parking-lot.html" class="">Parking Lot</a><a href="p-stack-overflow.html" class="">Stack Overflow</a><a href="p-vending-machine.html" class="">Vending Machine</a><a href="p-logging-framework.html" class="">Logging Framework</a><a href="p-traffic-signal.html" class="">Traffic Signal Control</a><a href="p-coffee-vending-machine.html" class="">Coffee Vending Machine</a><a href="p-task-management-system.html" class="">Task Management</a>
+        <h4>Medium</h4>
+        <a href="p-atm.html" class="">ATM</a><a href="p-linkedin.html" class="">LinkedIn</a><a href="p-lru-cache.html" class="">LRU Cache</a><a href="p-tic-tac-toe.html" class="">Tic Tac Toe Game</a><a href="p-pub-sub-system.html" class="">Pub Sub</a><a href="p-elevator-system.html" class="">Elevator</a><a href="p-car-rental-system.html" class="">Car Rental</a><a href="p-online-auction-system.html" class="">Online Auction</a><a href="p-hotel-management-system.html" class="">Hotel Management</a><a href="p-digital-wallet-service.html" class="">Digital Wallet</a><a href="p-airline-management-system.html" class="">Airline Management</a><a href="p-library-management-system.html" class="">Library Management</a><a href="p-social-networking-service.html" class="">Social Network</a><a href="p-restaurant-management-system.html" class="">Restaurant Management</a><a href="p-concert-ticket-booking-system.html" class="">Concert Ticket Booking</a>
+        <h4>Hard</h4>
+        <a href="p-cricinfo.html" class="">CricInfo</a><a href="p-splitwise.html" class="">Splitwise</a><a href="p-chess-game.html" class="">Chess Game</a><a href="p-snake-and-ladder.html" class="">Snake and Ladder</a><a href="p-ride-sharing-service.html" class="">Ride-Sharing</a><a href="p-course-registration-system.html" class="">Course Registration</a><a href="p-movie-ticket-booking-system.html" class="">Movie Ticket Booking</a><a href="p-online-shopping-service.html" class="">Online Shopping</a><a href="p-online-stock-brokerage-system.html" class="">Online Stock Brokerage</a><a href="p-music-streaming-service.html" class="">Music Streaming</a><a href="p-food-delivery-service.html" class="">Online Food Delivery</a>
+        <h4>Bonus</h4>
+        <a href="p-file-directory.html" class="">File Directory</a><a href="p-voting-system.html" class="">Voting</a>
+    </details>
+    <details>
+      <summary>Design patterns</summary>
+      
+        <h4>Creational</h4>
+        <a href="dp-singleton.html" class="">Singleton</a><a href="dp-factory-method.html" class="">Factory Method</a><a href="dp-abstract-factory.html" class="">Abstract Factory</a><a href="dp-builder.html" class="">Builder</a><a href="dp-prototype.html" class="">Prototype</a>
+        <h4>Structural</h4>
+        <a href="dp-adapter.html" class="">Adapter</a><a href="dp-bridge.html" class="">Bridge</a><a href="dp-composite.html" class="">Composite</a><a href="dp-decorator.html" class="">Decorator</a><a href="dp-facade.html" class="">Facade</a><a href="dp-flyweight.html" class="">Flyweight</a><a href="dp-proxy.html" class="">Proxy</a>
+        <h4>Behavioral</h4>
+        <a href="dp-iterator.html" class="">Iterator</a><a href="dp-observer.html" class="">Observer</a><a href="dp-strategy.html" class="">Strategy</a><a href="dp-command.html" class="">Command</a><a href="dp-state.html" class="">State</a><a href="dp-template-method.html" class="">Template Method</a><a href="dp-visitor.html" class="">Visitor</a><a href="dp-mediator.html" class="">Mediator</a><a href="dp-memento.html" class="">Memento</a><a href="dp-chain-of-responsibility.html" class="">Chain of Responsibility</a>
+    </details>
+    <details open="">
+      <summary>OOP fundamentals</summary>
+      
+        <h4>Fundamentals</h4>
+        <a href="oop-classes-and-objects.html" class="">Classes and Objects</a><a href="oop-interfaces.html" class="">Interfaces</a><a href="oop-encapsulation.html" class="on">Encapsulation</a><a href="oop-abstraction.html" class="">Abstraction</a><a href="oop-inheritance.html" class="">Inheritance</a><a href="oop-polymorphism.html" class="">Polymorphism</a>
+        <h4>Relationships</h4>
+        <a href="oop-association.html" class="">Association</a><a href="oop-aggregation.html" class="">Aggregation</a><a href="oop-composition.html" class="">Composition</a><a href="oop-aggregation-vs-composition.html" class="">Aggregation vs Composition</a>
+    </details></aside>
+  <main id="main" tabindex="-1">
+    <div class="crumbs"><a href="oop.html">OOP fundamentals</a> / Fundamentals</div>
+    <div class="titlerow">
+      <h1>Encapsulation</h1>
+      <button class="btn" id="mark">Mark as done</button>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="guide" aria-selected="false">Guide</button><button role="tab" data-tab="code" aria-selected="false">Code</button></div>
+      <div class="langs" hidden=""><button class="chip on" data-lang="java">Java</button><button class="chip" data-lang="python">Python</button><button class="chip" data-lang="cpp">C++</button><button class="chip" data-lang="csharp">C#</button><button class="chip" data-lang="golang">Go</button><button class="chip" data-lang="rust">Rust</button></div>
+    </div>
+    <div id="body"><div class="doc"><article class="prose"><p><strong>In one line:</strong> keep data private, and change it only through safe methods.</p>
+<h3 id="h-thinkofitlike-0">Think of it like</h3><p>An ATM. You can withdraw, but you can't reach into the cash box.</p>
+<h3 id="h-keyideas-1">Key ideas</h3><ul>
+<li>Fields are <code>private</code>.</li>
+<li>Methods enforce the rules.</li>
+<li>Outside code can't create impossible values.</li>
+</ul>
+<h3 id="h-example-2">Example</h3><div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Account</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> <span class="hljs-variable">balance</span> <span class="hljs-operator">=</span> <span class="hljs-number">100</span>;
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">withdraw</span><span class="hljs-params">(<span class="hljs-type">int</span> amount)</span> {
+        <span class="hljs-keyword">if</span> (amount &lt;= <span class="hljs-number">0</span> || amount &gt; balance) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        balance -= amount;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+    <span class="hljs-type">int</span> <span class="hljs-title function_">balance</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> balance; }
+}
+<span class="hljs-comment">// Use it</span>
+<span class="hljs-type">Account</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Account</span>();
+System.out.println(a.withdraw(<span class="hljs-number">500</span>)); <span class="hljs-comment">// false</span>
+System.out.println(a.balance());     <span class="hljs-comment">// 100</span></code></pre></div><h3 id="h-commonmistake-3">Common mistake</h3><p>Adding a setter for every field, which removes the protection.</p>
+<h3 id="h-checkyourself-4">Check yourself</h3><p>Can anyone make your object's data invalid?</p>
+</article>
+           <aside class="toc"><b>On this page</b><button class="d3" data-jump="h-thinkofitlike-0">Think of it like</button><button class="d3" data-jump="h-keyideas-1">Key ideas</button><button class="d3" data-jump="h-example-2">Example</button><button class="d3" data-jump="h-commonmistake-3">Common mistake</button><button class="d3" data-jump="h-checkyourself-4">Check yourself</button></aside></div></div>
+    <nav class="pager">
+      <a class="card" href="oop-interfaces.html"><small>← Previous</small>Interfaces</a>
+      <a class="card" href="oop-abstraction.html"><small>Next →</small>Abstraction</a>
+    </nav>
+    
+  <footer>Code, diagrams and language guides from <a href="https://github.com/ashishps1/awesome-low-level-design" target="_blank" rel="noopener">ashishps1/awesome-low-level-design</a>
+  (commit 965c735, 5 Dec 2026), used under <a href="LICENSE.txt">GPL-3.0</a>. <a href="https://github.com/netacodes18/lld-handbook">Source of this site</a>.
+  Overviews are written for this site, based on that repository. This is an unofficial project, not affiliated with or endorsed by the original author. Articles marked ↗ open on their original sites.</footer></main>
+</div>
+<dialog id="search" aria-label="Search">
+  <input id="q" placeholder="Search problems, patterns, concepts…" autocomplete="off">
+  <ul id="results"></ul>
+</dialog>
+<dialog id="zoom" aria-label="Class diagram"><button class="icon" aria-label="Close">✕</button><div class="zoombody"><img alt="Class diagram"></div></dialog>
+
+
+<script>window.SITE={"sourceUrl":"https://github.com/netacodes18/lld-handbook"}</script>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

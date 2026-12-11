@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts · LLD Handbook</title>
+<meta name="description" content="Reading on design principles, UML and concurrency.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLD Handbook">
+<meta property="og:title" content="Concepts · LLD Handbook">
+<meta property="og:description" content="Reading on design principles, UML and concurrency.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://netacodes18.github.io/lld-handbook/og.png">
+<meta property="og:url" content="https://netacodes18.github.io/lld-handbook/concepts.html">
+<link rel="canonical" href="https://netacodes18.github.io/lld-handbook/concepts.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b36f5'/%3E%3Cpath d='M7 7h18v18H7zM7 14h18' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem('lld-theme') || 'light'; } catch { document.documentElement.dataset.theme = 'light'; }
+</script>
+</head>
+<body data-page="concepts" class="wide" data-section="concepts">
+<header class="top">
+  <button class="icon menu" id="menu" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo"></span>LLD/handbook</a>
+  <nav class="tabs" id="topnav">
+    <a href="problems.html">Problems</a><a href="patterns.html">Patterns</a><a href="oop.html">OOP</a><a href="concepts.html" class="on">Concepts</a><a href="resources.html">Resources</a>
+  </nav>
+  <button class="searchbtn" id="searchbtn"><span>Search…</span><kbd>Ctrl K</kbd></button>
+  <button class="icon" id="theme" aria-label="Switch theme">◐</button>
+</header>
+<div class="shell">
+  <aside class="side" id="side">
+    <details open="">
+      <summary>Design problems</summary>
+      
+        <h4>Easy</h4>
+        <a href="p-parking-lot.html" class="">Parking Lot</a><a href="p-stack-overflow.html" class="">Stack Overflow</a><a href="p-vending-machine.html" class="">Vending Machine</a><a href="p-logging-framework.html" class="">Logging Framework</a><a href="p-traffic-signal.html" class="">Traffic Signal Control</a><a href="p-coffee-vending-machine.html" class="">Coffee Vending Machine</a><a href="p-task-management-system.html" class="">Task Management</a>
+        <h4>Medium</h4>
+        <a href="p-atm.html" class="">ATM</a><a href="p-linkedin.html" class="">LinkedIn</a><a href="p-lru-cache.html" class="">LRU Cache</a><a href="p-tic-tac-toe.html" class="">Tic Tac Toe Game</a><a href="p-pub-sub-system.html" class="">Pub Sub</a><a href="p-elevator-system.html" class="">Elevator</a><a href="p-car-rental-system.html" class="">Car Rental</a><a href="p-online-auction-system.html" class="">Online Auction</a><a href="p-hotel-management-system.html" class="">Hotel Management</a><a href="p-digital-wallet-service.html" class="">Digital Wallet</a><a href="p-airline-management-system.html" class="">Airline Management</a><a href="p-library-management-system.html" class="">Library Management</a><a href="p-social-networking-service.html" class="">Social Network</a><a href="p-restaurant-management-system.html" class="">Restaurant Management</a><a href="p-concert-ticket-booking-system.html" class="">Concert Ticket Booking</a>
+        <h4>Hard</h4>
+        <a href="p-cricinfo.html" class="">CricInfo</a><a href="p-splitwise.html" class="">Splitwise</a><a href="p-chess-game.html" class="">Chess Game</a><a href="p-snake-and-ladder.html" class="">Snake and Ladder</a><a href="p-ride-sharing-service.html" class="">Ride-Sharing</a><a href="p-course-registration-system.html" class="">Course Registration</a><a href="p-movie-ticket-booking-system.html" class="">Movie Ticket Booking</a><a href="p-online-shopping-service.html" class="">Online Shopping</a><a href="p-online-stock-brokerage-system.html" class="">Online Stock Brokerage</a><a href="p-music-streaming-service.html" class="">Music Streaming</a><a href="p-food-delivery-service.html" class="">Online Food Delivery</a>
+        <h4>Bonus</h4>
+        <a href="p-file-directory.html" class="">File Directory</a><a href="p-voting-system.html" class="">Voting</a>
+    </details>
+    <details>
+      <summary>Design patterns</summary>
+      
+        <h4>Creational</h4>
+        <a href="dp-singleton.html" class="">Singleton</a><a href="dp-factory-method.html" class="">Factory Method</a><a href="dp-abstract-factory.html" class="">Abstract Factory</a><a href="dp-builder.html" class="">Builder</a><a href="dp-prototype.html" class="">Prototype</a>
+        <h4>Structural</h4>
+        <a href="dp-adapter.html" class="">Adapter</a><a href="dp-bridge.html" class="">Bridge</a><a href="dp-composite.html" class="">Composite</a><a href="dp-decorator.html" class="">Decorator</a><a href="dp-facade.html" class="">Facade</a><a href="dp-flyweight.html" class="">Flyweight</a><a href="dp-proxy.html" class="">Proxy</a>
+        <h4>Behavioral</h4>
+        <a href="dp-iterator.html" class="">Iterator</a><a href="dp-observer.html" class="">Observer</a><a href="dp-strategy.html" class="">Strategy</a><a href="dp-command.html" class="">Command</a><a href="dp-state.html" class="">State</a><a href="dp-template-method.html" class="">Template Method</a><a href="dp-visitor.html" class="">Visitor</a><a href="dp-mediator.html" class="">Mediator</a><a href="dp-memento.html" class="">Memento</a><a href="dp-chain-of-responsibility.html" class="">Chain of Responsibility</a>
+    </details>
+    <details>
+      <summary>OOP fundamentals</summary>
+      
+        <h4>Fundamentals</h4>
+        <a href="oop-classes-and-objects.html" class="">Classes and Objects</a><a href="oop-interfaces.html" class="">Interfaces</a><a href="oop-encapsulation.html" class="">Encapsulation</a><a href="oop-abstraction.html" class="">Abstraction</a><a href="oop-inheritance.html" class="">Inheritance</a><a href="oop-polymorphism.html" class="">Polymorphism</a>
+        <h4>Relationships</h4>
+        <a href="oop-association.html" class="">Association</a><a href="oop-aggregation.html" class="">Aggregation</a><a href="oop-composition.html" class="">Composition</a><a href="oop-aggregation-vs-composition.html" class="">Aggregation vs Composition</a>
+    </details></aside>
+  <main id="main" tabindex="-1"><header class="pagehead"><h1>Concepts</h1><p class="lead">Short guides to the ideas behind every design, followed by further reading.</p></header>
+    <nav class="filters" aria-label="Guides"><button class="chip" data-jump="h-howtosolveanydesignproblem-0">How to solve any design problem</button><button class="chip" data-jump="h-solidprinciples-1">SOLID principles</button><button class="chip" data-jump="h-drykissandyagni-7">DRY, KISS and YAGNI</button><button class="chip" data-jump="h-readingclassdiagrams-8">Reading class diagrams</button><button class="chip" data-jump="h-whichpatternshouldiuse-9">Which pattern should I use?</button><button class="chip" data-jump="h-concurrencybasics-10">Concurrency basics</button></nav>
+    <article class="prose guides"><h2 id="h-howtosolveanydesignproblem-0">How to solve any design problem</h2><p>A repeatable order stops you freezing in front of a blank page.</p>
+<ol>
+<li><strong>Clarify</strong> (5 minutes). Ask what is in scope. Write the answers down.</li>
+<li><strong>List the things</strong> (5 minutes). Nouns in the requirements often become classes: vehicle, ticket, floor.</li>
+<li><strong>List the actions</strong> (5 minutes). Verbs become methods: park, pay, leave.</li>
+<li><strong>Draw relationships</strong> (10 minutes). Who owns what? Who only knows about whom?</li>
+<li><strong>Write the core code</strong> (20 minutes). Make the main flow work first.</li>
+<li><strong>Stress it</strong> (5 minutes). What if two people act at once? What if a new type is added?</li>
+</ol>
+<p>Say your reasoning aloud. A simple design you can defend beats a clever one you cannot.</p>
+<h2 id="h-solidprinciples-1">SOLID principles</h2><p>Five habits that keep code easy to change.</p>
+<h3 id="h-ssingleresponsibility-2">S: Single responsibility</h3><p>A class should have one reason to change. An <code>Invoice</code> that calculates totals, prints PDFs and sends email has three. Split it into <code>Invoice</code>, <code>InvoicePrinter</code> and <code>InvoiceMailer</code>.</p>
+<h3 id="h-oopenforextensionclosedformodification-3">O: Open for extension, closed for modification</h3><p>Add behaviour by adding code, not by editing working code. Instead of another <code>if</code> for each shape, give every shape its own <code>area()</code> method.</p>
+<h3 id="h-lliskovsubstitution-4">L: Liskov substitution</h3><p>A subclass must work wherever its parent does. If <code>Penguin extends Bird</code> and <code>Bird</code> has <code>fly()</code>, the penguin breaks that promise. Move flying into a separate interface.</p>
+<h3 id="h-iinterfacesegregation-5">I: Interface segregation</h3><p>Many small interfaces beat one large one. A basic printer should not be forced to implement <code>fax()</code>.</p>
+<h3 id="h-ddependencyinversion-6">D: Dependency inversion</h3><p>Depend on interfaces, not concrete classes.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">MessageSender</span> { <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String text)</span>; }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">OrderService</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> MessageSender sender;
+    OrderService(MessageSender sender) { <span class="hljs-built_in">this</span>.sender = sender; }
+}</code></pre></div><p><code>OrderService</code> now works with email, SMS or a fake used in tests.</p>
+<h2 id="h-drykissandyagni-7">DRY, KISS and YAGNI</h2><ul>
+<li><strong>DRY, don't repeat yourself.</strong> One rule should live in one place. Two pieces of code that only look alike today are not necessarily the same rule.</li>
+<li><strong>KISS, keep it simple.</strong> Choose the design a new teammate would understand first.</li>
+<li><strong>YAGNI, you aren't gonna need it.</strong> Don't build for a future nobody has asked for.</li>
+</ul>
+<h2 id="h-readingclassdiagrams-8">Reading class diagrams</h2><p>Each box has three parts: name, fields and methods. <code>+</code> means public, <code>-</code> private, <code>#</code> protected.</p>
+<div class="tablewrap"><table><thead><tr><th>Line</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>Solid line</td><td>Association: knows about</td><td>Teacher and student</td></tr><tr><td>Hollow diamond</td><td>Aggregation: has, parts survive</td><td>Team and players</td></tr><tr><td>Filled diamond</td><td>Composition: owns, parts die with it</td><td>Order and order lines</td></tr><tr><td>Solid line, hollow triangle</td><td>Inheritance</td><td>Car is a Vehicle</td></tr><tr><td>Dashed line, hollow triangle</td><td>Implements an interface</td><td>Card implements Payment</td></tr><tr><td>Dashed arrow</td><td>Dependency: uses briefly</td><td>Service uses a formatter</td></tr></tbody></table></div><h2 id="h-whichpatternshouldiuse-9">Which pattern should I use?</h2><div class="tablewrap"><table><thead><tr><th>If you notice...</th><th>Consider</th></tr></thead><tbody><tr><td>An <code>if</code> chain choosing an algorithm</td><td>Strategy</td></tr><tr><td>Behaviour changing with status</td><td>State</td></tr><tr><td>Several objects reacting to one event</td><td>Observer</td></tr><tr><td>A constructor with many options</td><td>Builder</td></tr><tr><td>The class to create depends on input</td><td>Factory Method</td></tr><tr><td>Optional features that stack</td><td>Decorator</td></tr><tr><td>A third-party class that doesn't fit</td><td>Adapter</td></tr><tr><td>A need for undo or queued actions</td><td>Command</td></tr><tr><td>A tree of items and groups</td><td>Composite</td></tr><tr><td>A request that several handlers might take</td><td>Chain of Responsibility</td></tr></tbody></table></div><p>If none fits, plain classes are fine.</p>
+<h2 id="h-concurrencybasics-10">Concurrency basics</h2><p>Problems appear when two threads change the same data at once.</p>
+<h3 id="h-racecondition-11">Race condition</h3><p>Two people check that seat A1 is free, then both book it. The check and the booking must happen as one step.</p>
+<div class="codeblock"><div class="codebar"><span>java</span><button class="copy">Copy</button></div><pre><code class="hljs"><span class="hljs-keyword">synchronized</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">book</span><span class="hljs-params">()</span> {
+    <span class="hljs-keyword">if</span> (taken) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    taken = <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}</code></pre></div><h3 id="h-yourtools-12">Your tools</h3><ul>
+<li><code>synchronized</code> or a lock: one thread at a time.</li>
+<li>Concurrent collections such as <code>ConcurrentHashMap</code>: safe single operations, but a check followed by an update still needs care.</li>
+<li>Atomic types such as <code>AtomicInteger</code>: safe counters without a lock.</li>
+</ul>
+<h3 id="h-deadlock-13">Deadlock</h3><p>Two threads each hold one lock and wait for the other. Avoid it by always taking locks in the same order, for example by account number.</p>
+</article>
+    <h1>Further reading</h1><p class="lead">These open on their original sites.</p>
+    <h2>Class Relationships</h2><div class="linkgrid">
+      <div class="card linkcard"><ul>
+        <li><a href="https://algomaster.io/learn/lld/association" target="_blank" rel="noopener">Association <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/aggregation" target="_blank" rel="noopener">Aggregation <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/composition" target="_blank" rel="noopener">Composition <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/dependency" target="_blank" rel="noopener">Dependency <span>↗</span></a></li>
+      </ul></div>
+    </div><h2>Design Principles</h2><div class="linkgrid">
+      <div class="card linkcard"><ul>
+        <li><a href="https://algomaster.io/learn/lld/dry" target="_blank" rel="noopener">DRY Principle <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/yagni" target="_blank" rel="noopener">YAGNI Principle <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/kiss" target="_blank" rel="noopener">KISS Principle <span>↗</span></a></li><li><a href="https://medium.com/backticks-tildes/the-s-o-l-i-d-principles-in-pictures-b34ce2f1e898" target="_blank" rel="noopener">SOLID Principles with Pictures <span>↗</span></a></li><li><a href="https://blog.algomaster.io/p/solid-principles-explained-with-code" target="_blank" rel="noopener">SOLID Principles with Code <span>↗</span></a></li>
+      </ul></div>
+    </div><h2>UML</h2><div class="linkgrid">
+      <div class="card linkcard"><ul>
+        <li><a href="https://algomaster.io/learn/lld/class-diagram" target="_blank" rel="noopener">Class Diagram <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/use-case-diagram" target="_blank" rel="noopener">Use Case Diagram <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/sequence-diagram" target="_blank" rel="noopener">Sequence Diagram <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/activity-diagram" target="_blank" rel="noopener">Activity Diagram <span>↗</span></a></li><li><a href="https://algomaster.io/learn/lld/state-machine-diagram" target="_blank" rel="noopener">State Machine Diagram <span>↗</span></a></li>
+      </ul></div>
+    </div><h2>Concurrency and Multi-threading Concepts</h2><div class="linkgrid">
+      <div class="card linkcard"><h3>Concurrency 101</h3><ul>
+        <li><a href="https://algomaster.io/learn/concurrency-interview/introduction-to-concurrency" target="_blank" rel="noopener">Introduction to Concurrency <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/concurrency-vs-parallelism" target="_blank" rel="noopener">Concurrency vs Parallelism <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/processes-vs-threads" target="_blank" rel="noopener">Processes vs Threads <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/thread-lifecycle-and-states" target="_blank" rel="noopener">Thread Lifecycle and States <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/race-conditions-and-critical-sections" target="_blank" rel="noopener">Race Conditions and Critical Sections <span>↗</span></a></li>
+      </ul></div><div class="card linkcard"><h3>Synchronization Primitives</h3><ul>
+        <li><a href="https://algomaster.io/learn/concurrency-interview/mutex" target="_blank" rel="noopener">Mutex (Mutual Exclusion) <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/semaphores" target="_blank" rel="noopener">Semaphores <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/condition-variables" target="_blank" rel="noopener">Condition Variables <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/coarse-vs-fine-grained-locking" target="_blank" rel="noopener">Coarse-grained vs Fine-grained Locking <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/reentrant-locks" target="_blank" rel="noopener">Reentrant Locks <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/try-lock-and-timed-locking" target="_blank" rel="noopener">Try-Lock and Timed Locking <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/compare-and-swap" target="_blank" rel="noopener">Compare-and-Swap (CAS) <span>↗</span></a></li>
+      </ul></div><div class="card linkcard"><h3>Concurrency Challenges</h3><ul>
+        <li><a href="https://algomaster.io/learn/concurrency-interview/deadlock" target="_blank" rel="noopener">Deadlock <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/livelock" target="_blank" rel="noopener">Livelock <span>↗</span></a></li>
+      </ul></div><div class="card linkcard"><h3>Concurrency Patterns</h3><ul>
+        <li><a href="https://algomaster.io/learn/concurrency-interview/signaling-pattern" target="_blank" rel="noopener">Signaling Pattern <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/thread-pool-pattern" target="_blank" rel="noopener">Thread Pool Pattern <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/producer-consumer-pattern" target="_blank" rel="noopener">Producer-Consumer Pattern <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/reader-writer-pattern" target="_blank" rel="noopener">Reader-Writer Pattern <span>↗</span></a></li>
+      </ul></div>
+    </div><h2>Concurrency and Multi-threading Problems</h2><div class="linkgrid">
+      <div class="card linkcard"><ul>
+        <li><a href="https://algomaster.io/learn/concurrency-interview/print-foobar-alternately" target="_blank" rel="noopener">Print FooBar Alternately <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/print-zero-even-odd" target="_blank" rel="noopener">Print Zero Even Odd <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/fizz-buzz-multithreaded" target="_blank" rel="noopener">Fizz Buzz Multithreaded <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/building-h2o" target="_blank" rel="noopener">Building H2O Molecule <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/design-thread-safe-cache-with-ttl" target="_blank" rel="noopener">Design Thread-Safe Cache with TTL <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/design-concurrent-hashmap" target="_blank" rel="noopener">Design Concurrent HashMap <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/design-thread-safe-blocking-queue" target="_blank" rel="noopener">Design Thread-Safe Blocking Queue <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/design-concurrent-bloom-filter" target="_blank" rel="noopener">Design Concurrent Bloom Filter <span>↗</span></a></li><li><a href="https://algomaster.io/learn/concurrency-interview/multi-threaded-merge-sort" target="_blank" rel="noopener">Multi-threaded Merge Sort <span>↗</span></a></li>
+      </ul></div>
+    </div>
+  <footer>Code, diagrams and language guides from <a href="https://github.com/ashishps1/awesome-low-level-design" target="_blank" rel="noopener">ashishps1/awesome-low-level-design</a>
+  (commit 965c735, 5 Dec 2026), used under <a href="LICENSE.txt">GPL-3.0</a>. <a href="https://github.com/netacodes18/lld-handbook">Source of this site</a>.
+  Overviews are written for this site, based on that repository. This is an unofficial project, not affiliated with or endorsed by the original author. Articles marked ↗ open on their original sites.</footer></main>
+</div>
+<dialog id="search" aria-label="Search">
+  <input id="q" placeholder="Search problems, patterns, concepts…" autocomplete="off">
+  <ul id="results"></ul>
+</dialog>
+<dialog id="zoom" aria-label="Class diagram"><button class="icon" aria-label="Close">✕</button><div class="zoombody"><img alt="Class diagram"></div></dialog>
+
+
+<script>window.SITE={"sourceUrl":"https://github.com/netacodes18/lld-handbook"}</script>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
