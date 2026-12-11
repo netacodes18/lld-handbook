@@ -248,7 +248,8 @@ function article(item, page) {
 const footer = () => `
   <footer>Code, diagrams and language guides from <a href="https://github.com/ashishps1/awesome-low-level-design" target="_blank" rel="noopener">ashishps1/awesome-low-level-design</a>
   (commit 965c735, 5 Dec 2026), used under <a href="LICENSE.txt">GPL-3.0</a>. <a href="${esc(window.SITE.sourceUrl)}">Source of this site</a>.
-  Overviews are written for this site, based on that repository. This is an unofficial project, not affiliated with or endorsed by the original author. Articles marked ↗ open on their original sites.</footer>`;
+  Overviews are written for this site, based on that repository. This is an unofficial project, not affiliated with or endorsed by the original author. Articles marked ↗ open on their original sites.
+  Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, without cookies.</footer>`;
 
 // ---- Router ----
 async function route() {

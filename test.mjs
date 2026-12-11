@@ -9,6 +9,8 @@ const dist = path.resolve('dist');
 const at = f => pathToFileURL(path.join(dist, f)).href;
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' });
 const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+// Stub the visit counter so tests stay offline.
+await page.route('https://gc.zgo.at/**', r => r.fulfill({ contentType: 'text/javascript', body: '' }));
 const errors = [];
 page.on('pageerror', e => errors.push(`${page.url()}: ${e.message}`));
 page.on('console', m => m.type() === 'error' && errors.push(`${page.url()}: ${m.text()}`));

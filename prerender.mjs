@@ -40,6 +40,8 @@ export function prerender(out, items) {
     return template
       .replace(/<title>.*<\/title>/, () => `<title>${esc(title)}</title>`)
       .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${esc(p.description)}">\n${meta}`)
+      // Visit counting (GoatCounter, no cookies). Left out when no code is configured.
+      .replace('</head>', () => (config.goatcounter ? `<script data-goatcounter="https://${esc(config.goatcounter)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n` : '') + '</head>')
       .replace('<body>', () => `<body data-page="${p.id}">`);
   };
 
