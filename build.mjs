@@ -212,6 +212,14 @@ for (const [kind, prefix] of [['problem', 'p'], ['pattern', 'dp'], ['oop', 'oop'
   }
 if (Object.keys(full).length) throw new Error('lesson for unknown page: ' + Object.keys(full));
 
+// Each pattern gets an analogy box after its opening line.
+for (const [slug, box] of Object.entries(readNotes('notes/analogies.md'))) {
+  const note = notes.pattern[slug];
+  const top = note?.indexOf('\n###') ?? -1;
+  if (top < 0) throw new Error('cannot place the analogy: ' + slug);
+  notes.pattern[slug] = note.slice(0, top) + '\n\n' + box.trim() + '\n' + note.slice(top);
+}
+
 // OOP pages also get an analogy box near the top and a beginner walk-through.
 for (const [slug, text] of Object.entries(readNotes('notes/oop-simple.md'))) {
   const note = notes.oop[slug];
