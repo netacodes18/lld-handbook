@@ -176,6 +176,53 @@ for (const [slug, text] of Object.entries(readNotes('notes/walkthroughs.md'))) {
   notes.problem[slug] = notes.problem[slug].replace('### Ask first', () => walk + '\n\n### Ask first');
 }
 
+// Longer explanations from notes/deep/. For problems, classes and the tricky part go
+// before the questions, and the answered follow-ups replace the short list.
+const deep = (kind, ...files) => {
+  for (const file of files) for (const [slug, text] of Object.entries(readNotes('notes/deep/' + file))) {
+    const note = notes[kind][slug];
+    if (!note) throw new Error('detail without a write-up: ' + slug);
+    // Keep each label or question on its own line.
+    const more = text.trim().replace(/\n(?=\*\*)/g, '\n\n');
+    if (kind !== 'problem') { notes[kind][slug] = note.trimEnd() + '\n\n' + more + '\n'; continue; }
+    const cut = more.indexOf('### Common mistakes');
+    const ask = note.indexOf('### Ask first');
+    const follow = note.indexOf('### Follow-ups');
+    if (cut < 0 || ask < 0 || follow < 0) throw new Error('missing section: ' + slug);
+    notes[kind][slug] = note.slice(0, ask) + more.slice(0, cut) + note.slice(ask, follow) + more.slice(cut) + '\n';
+  }
+};
+deep('problem', 'problems-1.md', 'problems-2.md');
+deep('pattern', 'patterns.md');
+deep('oop', 'oop.md');
+
+// Full lessons in notes/full/ replace the short write-ups. A file is either one page,
+// named <page id>.md, or several, each starting with "=== <page id>".
+const full = {};
+for (const file of fs.readdirSync('notes/full')) {
+  const text = read('notes/full/' + file);
+  if (!text.startsWith('=== ')) { full[file.replace(/\.md$/, '')] = text; continue; }
+  for (const part of text.split(/^=== /m).slice(1))
+    full[part.slice(0, part.indexOf('\n')).trim()] = part.slice(part.indexOf('\n') + 1);
+}
+for (const [kind, prefix] of [['problem', 'p'], ['pattern', 'dp'], ['oop', 'oop']])
+  for (const slug of Object.keys(notes[kind])) {
+    const id = prefix + '-' + slug;
+    if (full[id]) { notes[kind][slug] = full[id]; delete full[id]; }
+  }
+if (Object.keys(full).length) throw new Error('lesson for unknown page: ' + Object.keys(full));
+
+// OOP pages also get an analogy box near the top and a beginner walk-through.
+for (const [slug, text] of Object.entries(readNotes('notes/oop-simple.md'))) {
+  const note = notes.oop[slug];
+  const cut = text.indexOf('### ');
+  const top = note?.indexOf('\n###') ?? -1;
+  let end = note?.indexOf('### Common mistakes') ?? -1;
+  if (end < 0) end = note?.indexOf('### Interview questions') ?? -1;
+  if (top < 0 || end < 0) throw new Error('cannot place the simple explanation: ' + slug);
+  notes.oop[slug] = note.slice(0, top) + '\n\n' + text.slice(0, cut) + note.slice(top, end) + text.slice(cut).trim() + '\n\n' + note.slice(end);
+}
+
 build('problem', 'p', PROBLEMS);
 build('pattern', 'dp', PATTERNS);
 build('oop', 'oop', OOP);
@@ -201,7 +248,7 @@ const SKIP = /oop|design patterns|interview (problems|questions)/i;
 const concepts = sections.filter(s => CONCEPTS.test(s.title) && !SKIP.test(s.title));
 const resources = sections.filter(s => !CONCEPTS.test(s.title) && !SKIP.test(s.title));
 
-fs.writeFileSync(path.join(OUT, 'data', 'index.js'), `window.LLD_INDEX=${JSON.stringify({ items: index, concepts, resources, about: render(read('notes/home.md')).html, guides: render(read('notes/guides.md')) })};\n`);
+fs.writeFileSync(path.join(OUT, 'data', 'index.js'), `window.LLD_INDEX=${JSON.stringify({ items: index, concepts, resources, about: render(read('notes/home.md')).html, guides: render(read('notes/guides.md')), intros: Object.fromEntries(Object.entries(readNotes('notes/intros.md')).map(([k, v]) => [k, render(v).html])) })};\n`);
 for (const f of fs.readdirSync('src')) fs.copyFileSync(path.join('src', f), path.join(OUT, f));
 // Fonts are bundled so the site makes no external requests.
 fs.mkdirSync(path.join(OUT, 'fonts'));

@@ -25,7 +25,7 @@ export function prerender(out, items) {
   const file = id => (id === 'home' ? 'index.html' : `${id}.html`);
 
   const shell = p => {
-    const title = p.id === 'home' ? p.title : `${p.title} · ${config.name}`;
+    const title = p.id === 'home' ? `${p.title}: Low-Level Design, OOP and Design Patterns` : `${p.title} · ${config.name}`;
     const meta = [
       `<meta property="og:type" content="website">`,
       `<meta property="og:site_name" content="${esc(config.name)}">`,

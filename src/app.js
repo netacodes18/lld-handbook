@@ -113,7 +113,8 @@ function listing(key) {
       ${['All', ...Object.keys(grouped(list))].map((g, i) => `<button class="chip ${i ? '' : 'on'}" data-g="${g}">${g}</button>`).join('')}
     </div>
     ${table(list)}
-    <p class="empty" id="empty" hidden>Nothing matches that filter.</p>`;
+    <p class="empty" id="empty" hidden>Nothing matches that filter.</p>
+    <article class="prose about">${window.LLD_INDEX.intros[key]}</article>`;
 }
 
 function links(title, lead, sections) {
@@ -269,7 +270,7 @@ async function route() {
     } catch (err) { main.innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
   } else if (SECTIONS[id]) main.innerHTML = listing(id) + footer();
   else if (id === 'concepts') main.innerHTML = conceptsPage() + footer();
-  else if (id === 'resources') main.innerHTML = links('Resources', 'More places to learn and practise.', resources) + footer();
+  else if (id === 'resources') main.innerHTML = links('Resources', 'More places to learn and practise.', resources).replace('<h2>', () => `<article class="prose about">${window.LLD_INDEX.intros.resources}</article><h2>`) + footer();
   else main.innerHTML = home() + footer();
 }
 // Links shared before pages had their own address used #id.
