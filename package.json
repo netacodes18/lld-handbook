@@ -1,0 +1,21 @@
+{
+  "name": "lld-handbook",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "license": "GPL-3.0-only",
+  "description": "Low-level design handbook website",
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "highlight.js": "^11.12.0",
+    "jsdom": "^29.1.1",
+    "marked": "^18.4.1",
+    "playwright-core": "^1.66.0"
+  },
+  "type": "module",
+  "private": true
+}
