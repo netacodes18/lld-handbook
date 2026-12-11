@@ -22,7 +22,7 @@ const count = s => page.locator(s).count();
 
 await test('every page loads, with content and no broken local links', async () => {
   const bad = [];
-  for (const f of fs.readdirSync(dist).filter(f => f.endsWith('.html'))) {
+  for (const f of fs.readdirSync(dist).filter(f => f.endsWith('.html') && !/^google\w+\.html$/.test(f))) {
     await page.goto(at(f));
     if (!(await page.locator('main h1').count())) bad.push(f + ' has no heading');
     const refs = await page.$$eval('a[href], img[src]', els => els.map(e => e.getAttribute('href') || e.getAttribute('src')));
